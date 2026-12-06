@@ -36,7 +36,7 @@ The complete standards live in [CODING_CONVENTION.md](CODING_CONVENTION.md). The
 - kebab-case filenames for `.ts`, `.svelte`, and `.css`; snake_case for Rust files and directories.
 - Svelte 5 runes only (`$props`, `$state`, `$derived`, `$effect`). No legacy syntax and no `<style>` blocks.
 - Use `type`, never `interface`. Use `import type` for type-only imports.
-- All user-facing text goes through `t("dot.path")` from `$lib/stores/use-i18n.svelte`; add every new key to all four locales (`en`, `vi`, `ja`, `zh`).
+- All user-facing text goes through `t("dot.path")` from `$lib/stores/use-i18n.svelte`; add every new key to all four JSON locales (`en`, `vi`, `ja`, `zh`) and run `pnpm i18n:check`.
 - Tauri commands return `Result<T, String>` and convert errors with `.map_err()`.
 - Run `pnpm lint` before committing. Follow conventional commits: `<type>(<scope>): <subject>`.
 - Report every command actually run and its outcome. Never claim an unrun check passed and never weaken a gate.

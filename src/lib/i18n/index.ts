@@ -1,11 +1,9 @@
-import type { Messages } from "./locales/en";
+import en from "./locales/en.json";
+import ja from "./locales/ja.json";
+import vi from "./locales/vi.json";
+import zh from "./locales/zh.json";
 
-import { en } from "./locales/en";
-import { ja } from "./locales/ja";
-import { vi } from "./locales/vi";
-import { zh } from "./locales/zh";
-
-export type { Messages };
+export type Messages = typeof en;
 
 export type Locale = "en" | "vi" | "ja" | "zh";
 

@@ -14,7 +14,7 @@ src/                      # Frontend (SvelteKit + Svelte 5)
   lib/components/         # UI components (shadcn-svelte based)
   lib/queries/            # TanStack Query hooks (by domain)
   lib/stores/             # Svelte 5 rune composables (use-*.svelte.ts)
-  lib/i18n/               # Message dictionaries (en/vi/ja/zh) + Messages type
+  lib/i18n/               # JSON message dictionaries (en/vi/ja/zh) + Messages type
   lib/constants.ts        # Algorithm/style/preset definitions
   lib/utils.ts            # cn(), parseMarkdown, type helpers
   routes/                 # SvelteKit routes (SPA, SSR disabled)

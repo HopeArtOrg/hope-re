@@ -44,6 +44,7 @@ project: category folders under `tests/` for frontend and `src-tauri/tests/` for
 
 ```bash
 pnpm test                  # Vitest run
+pnpm i18n:check             # x18n key, placeholder, and usage check
 pnpm test:watch            # Vitest watch
 pnpm test:coverage         # Vitest with v8 coverage
 cargo test --tests         # Rust integration tests, from src-tauri/
