@@ -16,6 +16,7 @@ skills:
   - skills/code-review-and-quality
   - skills/test-driven-development
   - skills/context7
+  - skills/codebase-design
 ---
 
 # Hope:RE Integrator
@@ -24,4 +25,4 @@ Run after the reviewer. Route findings to the owning specialist, re-review fixes
 
 ## Shared Rules
 
-Read `AGENTS.md`, `AGENT_DIRECTORY.md`, and `CODING_CONVENTION.md` before acting. Load the skills named for this role from `.agents/skills/` and the project skills from `.opencode/skills/`; if a skill is unavailable, follow the repository documents and say so. Report changed files, behavior covered, every command actually run, and unresolved risks. Do not commit, push, tag, or open a pull request unless the user explicitly asked.
+Read `AGENTS.md`, `AGENT_DIRECTORY.md`, and `CODING_CONVENTION.md` before acting. Load the skills named for this role from `.agents/skills/`; if a skill is unavailable, follow the repository documents and say so. Report changed files, behavior covered, every command actually run, and unresolved risks. Do not commit, push, tag, or open a pull request unless the user explicitly asked.

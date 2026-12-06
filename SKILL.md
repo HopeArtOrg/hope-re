@@ -91,21 +91,29 @@ src-models/           # ML training notebooks and ONNX models
 
 ## Skill Catalog
 
-Shared skills are installed under `.agents/skills/` and pinned in `skills-lock.json`. Project skills live under `.opencode/skills/`.
+Skills are installed under `.agents/skills/` and shared sources are pinned in `skills-lock.json`.
 
 ### Workflow
 
-| Skill                          | Use for                                         |
-| ------------------------------ | ----------------------------------------------- |
-| `planning-and-task-breakdown`  | Ordered slices, scope, and acceptance criteria  |
-| `test-driven-development`      | Failing test first, then implementation         |
-| `incremental-implementation`   | Thin, verifiable changes                        |
-| `code-review-and-quality`      | Multi-axis review before merge                  |
-| `debugging-and-error-recovery` | Root-cause debugging and minimal fixes          |
-| `git-workflow-and-versioning`  | Branches, commits, pull requests, and releases  |
-| `documentation-and-adrs`       | Decisions, docs, and drift checks               |
-| `security-and-hardening`       | Untrusted input, dependencies, and supply chain |
-| `context7`                     | Current library documentation from Context7     |
+| Skill                                 | Use for                                         |
+| ------------------------------------- | ----------------------------------------------- |
+| `planning-and-task-breakdown`         | Ordered slices, scope, and acceptance criteria  |
+| `test-driven-development`             | Failing test first, then implementation         |
+| `incremental-implementation`          | Thin, verifiable changes                        |
+| `code-review-and-quality`             | Multi-axis review before merge                  |
+| `debugging-and-error-recovery`        | Root-cause debugging and minimal fixes          |
+| `git-workflow-and-versioning`         | Branches, commits, pull requests, and releases  |
+| `documentation-and-adrs`              | Decisions, docs, and drift checks               |
+| `security-and-hardening`              | Untrusted input, dependencies, and supply chain |
+| `codebase-design`                     | Deep-module vocabulary and interface design     |
+| `improve-codebase-architecture`       | Deepening and architecture review               |
+| `untangle-codebase`                   | Whole-codebase refactor planning                |
+| `grill-me`                            | Stress-test a plan before implementation        |
+| `thermo-nuclear-code-quality-review`  | Maximum-rigor quality review                    |
+| `pragmatic-functional-programming`    | Practical FP without academic overhead          |
+| `functional-programming-fundamentals` | Pure functions, composition, currying           |
+| `find-skills`                         | Discover a skill for a missing capability       |
+| `context7`                            | Current library documentation from Context7     |
 
 ### Frontend
 
@@ -137,6 +145,8 @@ Shared skills are installed under `.agents/skills/` and pinned in `skills-lock.j
 | Skill                | Use for                                        |
 | -------------------- | ---------------------------------------------- |
 | `nix-best-practices` | Flakes, overlays, and Nix development shells   |
+| `github-actions`     | CI workflows and artifact handling             |
+| `install-anti-slop`  | Anti-slop Oxlint plugin installation           |
 | `ponytail`           | Smallest working solution and minimal code     |
 | `caveman`            | Compressed output with full technical accuracy |
 

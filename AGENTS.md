@@ -18,14 +18,15 @@ AI art protection desktop app. Adversarial perturbations are applied on device t
 
 ## Documentation Map
 
-| Document                                     | Read it for                                                                                                        |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| [AGENT_DIRECTORY.md](AGENT_DIRECTORY.md)     | Agent roster, ownership boundaries, handoff contract, and skill coverage                                           |
-| [CODEBASE.md](CODEBASE.md)                   | Architecture: project structure, key dependencies, and the ONNX model pipeline (training, distribution, inference) |
-| [CORE_FUNCTION.md](CORE_FUNCTION.md)         | Features: the Tauri command surface and how protection, watermarking, models, updates, and system info flow        |
-| [CODING_CONVENTION.md](CODING_CONVENTION.md) | Code style: TypeScript/Svelte and Rust conventions, naming, imports, runes, state management, i18n rules           |
-| [CONTRIBUTE.md](CONTRIBUTE.md)               | Workflow: build/dev/lint commands, testing, pre-commit hooks, commit convention, CI/CD, and the release flow       |
-| [CI_CD_PIPELINE.md](CI_CD_PIPELINE.md)       | Pipelines: the lint gate, the tag-driven release build matrix, model upload, and required secrets                  |
+| Document                                           | Read it for                                                                                                        |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| [AGENT_DIRECTORY.md](AGENT_DIRECTORY.md)           | Agent roster, ownership boundaries, handoff contract, and skill coverage                                           |
+| [.codex/TEAM_WORKFLOW.md](.codex/TEAM_WORKFLOW.md) | Codex phase procedure, handoff contract, and required checks                                                       |
+| [CODEBASE.md](CODEBASE.md)                         | Architecture: project structure, key dependencies, and the ONNX model pipeline (training, distribution, inference) |
+| [CORE_FUNCTION.md](CORE_FUNCTION.md)               | Features: the Tauri command surface and how protection, watermarking, models, updates, and system info flow        |
+| [CODING_CONVENTION.md](CODING_CONVENTION.md)       | Code style: TypeScript/Svelte and Rust conventions, naming, imports, runes, state management, i18n rules           |
+| [CONTRIBUTE.md](CONTRIBUTE.md)                     | Workflow: build/dev/lint commands, testing, pre-commit hooks, commit convention, CI/CD, and the release flow       |
+| [CI_CD_PIPELINE.md](CI_CD_PIPELINE.md)             | Pipelines: the lint gate, the tag-driven release build matrix, model upload, and required secrets                  |
 
 ## Non-Negotiable Rules
 
@@ -65,7 +66,7 @@ The same role names and ownership exist in every client. A roster change lands i
 
 ## Skills
 
-Project skills live in `.opencode/skills/`; shared skills live in `.agents/skills/`. Load the skill named by the roster before starting work that it covers. [SKILL.md](SKILL.md) is the human-readable catalog and `skills-lock.json` pins the installed sources.
+All shared and project skills live in `.agents/skills/`. Load the skill named by the roster before starting work that it covers. [SKILL.md](SKILL.md) is the human-readable catalog and `skills-lock.json` pins the installed sources.
 
 When a skill is unavailable, follow the repository documents and say so in the report instead of inventing its guidance.
 

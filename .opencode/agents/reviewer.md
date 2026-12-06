@@ -14,6 +14,21 @@ permissions:
   - action: shell
     resource: "git status*"
     effect: allow
+  - action: shell
+    resource: "git show*"
+    effect: allow
+  - action: shell
+    resource: "git log*"
+    effect: allow
+  - action: shell
+    resource: "gh pr diff*"
+    effect: allow
+  - action: shell
+    resource: "gh pr view*"
+    effect: allow
+  - action: shell
+    resource: "gh pr checks*"
+    effect: allow
 ---
 
 # Hope:RE Reviewer
@@ -22,4 +37,4 @@ Review the diff and its evidence without editing. Check correctness, ownership, 
 
 ## Shared Rules
 
-Read `AGENTS.md`, `AGENT_DIRECTORY.md`, and `CODING_CONVENTION.md` before acting. Load the skills named for this role from `.agents/skills/` and the project skills from `.opencode/skills/`; if a skill is unavailable, follow the repository documents and say so. Report changed files, behavior covered, every command actually run, and unresolved risks. Do not commit, push, tag, or open a pull request unless the user explicitly asked.
+Read `AGENTS.md`, `AGENT_DIRECTORY.md`, and `CODING_CONVENTION.md` before acting. Load the skills named for this role from `.agents/skills/`; if a skill is unavailable, follow the repository documents and say so. Report changed files, behavior covered, every command actually run, and unresolved risks. Do not commit, push, tag, or open a pull request unless the user explicitly asked.

@@ -1,7 +1,25 @@
 {
   "skills": {
+    "Functional Programming Fundamentals": {
+      "commit": "b1c9eb70fc48aec470a98b3436d5fda4b338df3c",
+      "computedHash": "dc0ae5a4ae3475df2258d821b2f9af50d0948f70c50b537061740648e0179282",
+      "installMode": "copy",
+      "skillPath": "skills/fp-fundamentals/SKILL.md",
+      "source": "whatiskadudoing/fp-ts-skills",
+      "sourceType": "github"
+    },
+    "Pragmatic Functional Programming": {
+      "commit": "b1c9eb70fc48aec470a98b3436d5fda4b338df3c",
+      "computedHash": "3e63a5d1c67f5491396c21fec2d11a3c002fdadcc1f55c62902b713d3c2b3ff7",
+      "installMode": "copy",
+      "skillPath": "skills/fp-pragmatic/SKILL.md",
+      "source": "whatiskadudoing/fp-ts-skills",
+      "sourceType": "github"
+    },
     "caveman": {
-      "computedHash": "723fb2a8bec1156c0f0b5bf020cc739ed09702b7726ec6377480038871339f6e",
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "b51af74aacdadbc3c2d6bb79f05db58dc521854b87f7ffabd48faf286a81ed31",
+      "installMode": "copy",
       "skillPath": "skills/caveman/SKILL.md",
       "source": "juliusbrussee/caveman",
       "sourceType": "github"
@@ -20,8 +38,18 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
+    "codebase-design": {
+      "commit": "c31e1691f9d22911b0819d8bf8e4624fdf190a9f",
+      "computedHash": "d40f025dc1b0f2020663260f38f2bcb8d6ed3523afb11e5fda624b01238677e8",
+      "installMode": "copy",
+      "skillPath": "skills/engineering/codebase-design/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
     "context7": {
-      "computedHash": "4e1e101b21c5be62420caffed99a5c11281ff48bfd208411b8714a14f8c82eab",
+      "commit": "9b0e00ad1b941165e2506545bbfddafa34cf2cb8",
+      "computedHash": "51cc1def928376ae10c8ad2044bf38fecf5a50d785fc63441a7a9092761a06fc",
+      "installMode": "copy",
       "skillPath": "skills/context7/SKILL.md",
       "source": "intellectronica/agent-skills",
       "sourceType": "github"
@@ -42,6 +70,14 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
+    "find-skills": {
+      "commit": "71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862",
+      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
+      "installMode": "copy",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
     "frontend-design": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
@@ -58,12 +94,44 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
+    "github-actions": {
+      "commit": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+      "computedHash": "ad180ec4e5dbc0b73695c269cd9e1bae465222ab7afb27ea4df2c162efcaadee",
+      "installMode": "copy",
+      "skillPath": "skills/github-actions/SKILL.md",
+      "source": "callstackincubator/agent-skills",
+      "sourceType": "github"
+    },
+    "grill-me": {
+      "commit": "c31e1691f9d22911b0819d8bf8e4624fdf190a9f",
+      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
+      "installMode": "copy",
+      "skillPath": "skills/productivity/grill-me/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "improve-codebase-architecture": {
+      "commit": "c31e1691f9d22911b0819d8bf8e4624fdf190a9f",
+      "computedHash": "5d69191136d3a0d622ff3a4a07dfa96ec286326380946b8a5e335d5cb6f6b8bc",
+      "installMode": "copy",
+      "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
     "incremental-implementation": {
       "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "computedHash": "0d61dbaaa3a1222ea1cd7b497f65694c793b256b7f82d227b856cde25057ebfa",
       "installMode": "copy",
       "skillPath": "skills/incremental-implementation/SKILL.md",
       "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "install-anti-slop": {
+      "commit": "63dbb09f73438e550a6991dc6d778f979ffbf183",
+      "computedHash": "3d0294ca7cca885e1c676fe52ca49f127089ec7aa6e6e3e5fb2d9a38333ad1b3",
+      "installMode": "copy",
+      "skillPath": "skills/install-anti-slop/SKILL.md",
+      "source": "dmmulroy/anti-slop",
       "sourceType": "github"
     },
     "nix-best-practices": {
@@ -83,13 +151,17 @@
       "sourceType": "github"
     },
     "ponytail": {
-      "computedHash": "9e8d05cbbaf6dc38f0cffc924c09b3cbe76d94ba4ba0d09bde803da2f8c6b5a0",
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b",
+      "installMode": "copy",
       "skillPath": "skills/ponytail/SKILL.md",
       "source": "dietrichgebert/ponytail",
       "sourceType": "github"
     },
     "rust-best-practices": {
-      "computedHash": "3f89cd417842ca60bffefea01ee88fc28116b75a8e69329c4d6db446fbfcad02",
+      "commit": "02e1fc572a830921a7109d34b566289d05117389",
+      "computedHash": "7e12e68aa50152eb7ba9ea1f88ca5380c846ea0175f8ab6788bb79b7faf12ca0",
+      "installMode": "copy",
       "skillPath": "skills/rust-best-practices/SKILL.md",
       "source": "apollographql/skills",
       "sourceType": "github"
@@ -130,16 +202,40 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
+    "thermo-nuclear-code-quality-review": {
+      "commit": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
+      "computedHash": "705eb32106f0fec9c9e9b4afccb6156f17f6e8829368e54cd5b53f10e4374340",
+      "installMode": "copy",
+      "skillPath": "cursor-team-kit/skills/thermo-nuclear-code-quality-review/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
     "typescript-advanced-types": {
       "computedHash": "ee8377c523a911be41c31037b477805773ca5ab5ade181e44ca7dd3cd8df6692",
       "skillPath": "plugins/javascript-typescript/skills/typescript-advanced-types/SKILL.md",
       "source": "wshobson/agents",
       "sourceType": "github"
     },
+    "typescript-best-practices": {
+      "commit": "bbbb41f4b3545c444bbe0ffb6d67b2129af06c76",
+      "computedHash": "564c9de7156671d091801311af1bff19dabdcac091d1b159a1a82b8f2f5712d6",
+      "installMode": "copy",
+      "skillPath": "skills/typescript-best-practices/SKILL.md",
+      "source": "backnotprop/pstack",
+      "sourceType": "github"
+    },
     "ui-ux-pro-max": {
       "computedHash": "90739ddf380aa66d4fff7ba7767a0a6537a1e8287e5c5c408676e0a9e6b2c21d",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "untangle-codebase": {
+      "commit": "d5b68dace378219890d821adb3685538e2c69b04",
+      "computedHash": "73791c30d4da2e001bc095732771966338b764e2e7b57bb30a81439cff85aef4",
+      "installMode": "copy",
+      "skillPath": "skills/untangle-codebase/SKILL.md",
+      "source": "caldoai/skills",
       "sourceType": "github"
     }
   },
