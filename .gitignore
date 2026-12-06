@@ -27,3 +27,8 @@ vite.config.ts.timestamp-*
 
 # Lefthook local overrides
 .lefthook-local.yml
+
+# Nix and direnv
+.direnv/
+.envrc.cache
+.envrc.local
