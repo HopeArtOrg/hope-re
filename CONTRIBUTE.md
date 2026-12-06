@@ -1,6 +1,6 @@
 # Hope:RE - Contributing Guide
 
-How to set up, develop, test, commit, and release. For architecture see [CODEBASE.md](CODEBASE.md); for code style see [CODING_CONVENTION.md](CODING_CONVENTION.md).
+How to set up, develop, test, commit, and release. For architecture see [CODEBASE.md](CODEBASE.md); for code style see [CODING_CONVENTION.md](CODING_CONVENTION.md); for agent roles and ownership see [AGENT_DIRECTORY.md](AGENT_DIRECTORY.md).
 
 ## Build / Dev / Lint Commands
 
