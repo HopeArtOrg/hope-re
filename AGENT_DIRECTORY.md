@@ -6,7 +6,7 @@
 
 | Client             | Roster location              | Frontmatter                                                                                          |
 | ------------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------- |
-| OpenCode           | `.opencode/agents/<name>.md` | `description`, `mode: subagent`, optional `permission`                                               |
+| OpenCode           | `.opencode/agents/<name>.md` | `description`, `mode: subagent`, optional V2 `permissions` list                                      |
 | Codex              | `.codex/agents/<name>.toml`  | `name`, `description`, `sandbox_mode`, `developer_instructions`                                      |
 | Claude Code        | `.claude/agents/<name>.md`   | `name`, `description`, `tools`, `model: inherit`                                                     |
 | Google Antigravity | `.agents/agents/<name>.md`   | `name`, `description`, `tools`, `mainAgent`, `subagent`, `model`, `commandExecutionPolicy`, `skills` |
@@ -15,11 +15,11 @@
 
 ## Workflow Roles
 
-| Role         | Owns                                                                                                                                        | OpenCode permission                                              | Codex sandbox     | Claude Code tools                     |
+| Role         | Owns                                                                                                                                        | OpenCode permissions                                             | Codex sandbox     | Claude Code tools                     |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------- | ------------------------------------- |
 | `architect`  | Scoped plans, ownership boundaries, acceptance criteria, and the failing test or smallest failing check each slice needs. Never implements. | `edit: deny`                                                     | `read-only`       | `Read, Grep, Glob, Bash`              |
 | `developer`  | The assigned slice only, inside the architect scope, tests first; when no harness exists, add it with the first change.                     | default (write)                                                  | `workspace-write` | `Read, Grep, Glob, Bash, Edit, Write` |
-| `reviewer`   | Independent review of the diff and evidence: correctness, ownership, security, compatibility, tests, conventions, and scope.                | `edit: deny`; `bash` denied except `git diff*` and `git status*` | `read-only`       | `Read, Grep, Glob, Bash`              |
+| `reviewer`   | Independent review of the diff and evidence: correctness, ownership, security, compatibility, tests, conventions, and scope.                | `edit` deny; `shell` denied except `git diff*` and `git status*` | `read-only`       | `Read, Grep, Glob, Bash`              |
 | `integrator` | Ownership overlaps, finding routing, final combined diff, required verification, and delivery summary. Write without commit or push.        | default (write)                                                  | `workspace-write` | `Read, Grep, Glob, Bash, Edit, Write` |
 
 ## Domain Specialists

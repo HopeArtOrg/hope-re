@@ -1,17 +1,16 @@
 {
-  "version": 2,
   "skills": {
     "caveman": {
-      "source": "juliusbrussee/caveman",
-      "sourceType": "github",
+      "computedHash": "723fb2a8bec1156c0f0b5bf020cc739ed09702b7726ec6377480038871339f6e",
       "skillPath": "skills/caveman/SKILL.md",
-      "computedHash": "723fb2a8bec1156c0f0b5bf020cc739ed09702b7726ec6377480038871339f6e"
+      "source": "juliusbrussee/caveman",
+      "sourceType": "github"
     },
     "chrome-devtools": {
-      "source": "chromedevtools/chrome-devtools-mcp",
-      "sourceType": "github",
+      "computedHash": "d71d3a3271c6eb6170da33d153a52742ac69efeeee68ef526d9d98dbe19ce0b5",
       "skillPath": "skills/chrome-devtools/SKILL.md",
-      "computedHash": "d71d3a3271c6eb6170da33d153a52742ac69efeeee68ef526d9d98dbe19ce0b5"
+      "source": "chromedevtools/chrome-devtools-mcp",
+      "sourceType": "github"
     },
     "code-review-and-quality": {
       "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
@@ -22,10 +21,10 @@
       "sourceType": "github"
     },
     "context7": {
-      "source": "intellectronica/agent-skills",
-      "sourceType": "github",
+      "computedHash": "4e1e101b21c5be62420caffed99a5c11281ff48bfd208411b8714a14f8c82eab",
       "skillPath": "skills/context7/SKILL.md",
-      "computedHash": "4e1e101b21c5be62420caffed99a5c11281ff48bfd208411b8714a14f8c82eab"
+      "source": "intellectronica/agent-skills",
+      "sourceType": "github"
     },
     "debugging-and-error-recovery": {
       "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
@@ -84,16 +83,16 @@
       "sourceType": "github"
     },
     "ponytail": {
-      "source": "dietrichgebert/ponytail",
-      "sourceType": "github",
+      "computedHash": "9e8d05cbbaf6dc38f0cffc924c09b3cbe76d94ba4ba0d09bde803da2f8c6b5a0",
       "skillPath": "skills/ponytail/SKILL.md",
-      "computedHash": "9e8d05cbbaf6dc38f0cffc924c09b3cbe76d94ba4ba0d09bde803da2f8c6b5a0"
+      "source": "dietrichgebert/ponytail",
+      "sourceType": "github"
     },
     "rust-best-practices": {
-      "source": "apollographql/skills",
-      "sourceType": "github",
+      "computedHash": "3f89cd417842ca60bffefea01ee88fc28116b75a8e69329c4d6db446fbfcad02",
       "skillPath": "skills/rust-best-practices/SKILL.md",
-      "computedHash": "3f89cd417842ca60bffefea01ee88fc28116b75a8e69329c4d6db446fbfcad02"
+      "source": "apollographql/skills",
+      "sourceType": "github"
     },
     "security-and-hardening": {
       "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
@@ -104,16 +103,16 @@
       "sourceType": "github"
     },
     "svelte-code-writer": {
-      "source": "sveltejs/ai-tools",
-      "sourceType": "github",
+      "computedHash": "c0e2cce9855f8e312cbb0a05aef164b4659c672d7723e4e598ffa6bc94890542",
       "skillPath": "plugins/claude/svelte/skills/svelte-code-writer/SKILL.md",
-      "computedHash": "c0e2cce9855f8e312cbb0a05aef164b4659c672d7723e4e598ffa6bc94890542"
+      "source": "sveltejs/ai-tools",
+      "sourceType": "github"
     },
     "svelte5-best-practices": {
-      "source": "ejirocodes/agent-skills",
-      "sourceType": "github",
+      "computedHash": "ce40e28405a4c17006580d6766edf2deddfad8893c7887b73c68cb71644ceadb",
       "skillPath": "svelte/skills/svelte5-best-practices/SKILL.md",
-      "computedHash": "ce40e28405a4c17006580d6766edf2deddfad8893c7887b73c68cb71644ceadb"
+      "source": "ejirocodes/agent-skills",
+      "sourceType": "github"
     },
     "tauri-v2": {
       "commit": "35e7f7deae689e12b94f9c242b8f59efe0f66476",
@@ -132,16 +131,17 @@
       "sourceType": "github"
     },
     "typescript-advanced-types": {
-      "source": "wshobson/agents",
-      "sourceType": "github",
+      "computedHash": "ee8377c523a911be41c31037b477805773ca5ab5ade181e44ca7dd3cd8df6692",
       "skillPath": "plugins/javascript-typescript/skills/typescript-advanced-types/SKILL.md",
-      "computedHash": "ee8377c523a911be41c31037b477805773ca5ab5ade181e44ca7dd3cd8df6692"
+      "source": "wshobson/agents",
+      "sourceType": "github"
     },
     "ui-ux-pro-max": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "sourceType": "github",
+      "computedHash": "90739ddf380aa66d4fff7ba7767a0a6537a1e8287e5c5c408676e0a9e6b2c21d",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
-      "computedHash": "90739ddf380aa66d4fff7ba7767a0a6537a1e8287e5c5c408676e0a9e6b2c21d"
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
