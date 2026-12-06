@@ -6,6 +6,7 @@
   import { useFileDropZone } from "./file-drop-zone.svelte.js";
 
   const uid = $props.id();
+
   const {
     id = uid,
     maxFiles,
@@ -31,8 +32,6 @@
   });
 </script>
 
-<input class="hidden"
-       {...rootState.props}
-       {...rest} />
+<input class="hidden" {...rootState.props} {...rest} />
 
 {@render children?.()}

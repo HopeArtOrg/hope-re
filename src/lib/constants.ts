@@ -14,7 +14,7 @@ import {
   LayoutGridIcon,
   PaletteIcon,
   PencilIcon,
-  ShapesIcon,
+  LayersIcon,
   TargetIcon,
   UtensilsIcon,
   ZapIcon,
@@ -52,7 +52,7 @@ export const glazeStyles: {
   value: Exclude<ProtectionMenuProps["glazeStyle"], undefined>;
   icon: typeof IconType;
 }[] = [
-  { value: "abstract", icon: ShapesIcon },
+  { value: "abstract", icon: LayersIcon },
   { value: "impressionist", icon: BrushIcon },
   { value: "cubist", icon: LayoutGridIcon },
   { value: "sketch", icon: PencilIcon },
@@ -70,7 +70,7 @@ export const nightshadeTargets: {
   { value: "person", icon: LandmarkIcon },
   { value: "building", icon: Building2Icon },
   { value: "food", icon: UtensilsIcon },
-  { value: "abstract", icon: ShapesIcon },
+  { value: "abstract", icon: LayersIcon },
 ];
 
 export const qualityPresets: {

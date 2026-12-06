@@ -17,7 +17,10 @@
 <ProgressPrimitive.Root
   bind:ref
   data-slot="progress"
-  class={cn("bg-foreground/10 relative h-3 w-full overflow-hidden doodle-line shadow-inner", className)}
+  class={cn(
+    "bg-foreground/10 relative h-3 w-full overflow-hidden doodle-line shadow-inner",
+    className,
+  )}
   {value}
   {max}
   {...restProps}

@@ -4,8 +4,8 @@
     "svelte.svelte-vscode",
     "rust-lang.rust-analyzer",
     "bradlc.vscode-tailwindcss",
-    "dbaeumer.vscode-eslint",
     "ms-python.python",
-    "ms-toolsai.jupyter"
+    "ms-toolsai.jupyter",
+    "oxc.oxc-vscode"
   ]
 }

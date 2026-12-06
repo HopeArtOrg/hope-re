@@ -6,41 +6,57 @@ import { dictionaries } from "$lib/i18n";
 
 const SUPPORTED_LOCALES: Locale[] = ["en", "vi", "ja", "zh"];
 
+type MessageTree = { [key: string]: string | MessageTree };
+
 const store = new LazyStore("settings.json");
 
-function detectLocale(): Locale {
-  if (typeof navigator === "undefined")
-    return "en";
+function isMessageTree(value: string | MessageTree): value is MessageTree {
+  return typeof value === "object";
+}
 
-  const candidate = navigator.language.slice(0, 2).toLowerCase() as Locale;
-  return SUPPORTED_LOCALES.includes(candidate) ? candidate : "en";
+function isSupportedLocale(value: string): value is Locale {
+  return SUPPORTED_LOCALES.some((locale) => locale === value);
+}
+
+function detectLocale(): Locale {
+  const language = globalThis.navigator?.language ?? "en";
+  const candidate = language.slice(0, 2).toLowerCase();
+
+  return isSupportedLocale(candidate) ? candidate : "en";
 }
 
 let locale = $state<Locale>(detectLocale());
 
 function applyLocale(value: Locale) {
-  if (typeof document !== "undefined") {
-    document.documentElement.lang = value;
+  if (globalThis.document) {
+    globalThis.document.documentElement.lang = value;
   }
 }
 
-function resolveMessage(dictionary: Messages, key: string): unknown {
-  return key.split(".").reduce<unknown>((node, part) => {
-    if (node && typeof node === "object") {
-      return (node as Record<string, unknown>)[part];
-    }
-    return undefined;
-  }, dictionary);
+function resolveMessage(dictionary: Messages, key: string): string | undefined {
+  let node: string | MessageTree = dictionary;
+
+  for (const part of key.split(".")) {
+    if (!isMessageTree(node)) return undefined;
+
+    const next: string | MessageTree | undefined = node[part];
+
+    if (next === undefined) return undefined;
+
+    node = next;
+  }
+
+  return isMessageTree(node) ? undefined : node;
 }
 
 export function t(key: string, params?: Record<string, string | number>): string {
   let message = resolveMessage(dictionaries[locale], key);
 
-  if (typeof message !== "string") {
+  if (message === undefined) {
     message = resolveMessage(dictionaries.en, key);
   }
 
-  if (typeof message !== "string") {
+  if (message === undefined) {
     return key;
   }
 
@@ -50,6 +66,7 @@ export function t(key: string, params?: Record<string, string | number>): string
 
   return message.replace(/\{(\w+)\}/g, (match, name: string) => {
     const value = params[name];
+
     return value === undefined ? match : String(value);
   });
 }
@@ -58,12 +75,13 @@ export function useI18n() {
   async function initLocale() {
     try {
       const savedLocale = await store.get<Locale>("locale");
+
       if (savedLocale && SUPPORTED_LOCALES.includes(savedLocale)) {
         locale = savedLocale;
       }
+
       applyLocale(locale);
-    }
-    catch (error) {
+    } catch (error) {
       console.error("Failed to load locale:", error);
       applyLocale(locale);
     }
@@ -78,8 +96,7 @@ export function useI18n() {
       locale = newLocale;
       applyLocale(newLocale);
       await store.set("locale", newLocale);
-    }
-    catch (error) {
+    } catch (error) {
       console.error("Failed to save locale:", error);
     }
   }

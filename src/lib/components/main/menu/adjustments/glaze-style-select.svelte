@@ -10,7 +10,7 @@
   let { value = $bindable("abstract") }: GlazeStyleSelectProps = $props();
 
   const currentStyle = $derived(
-    glazeStyles.find(style => style.value === value) ?? glazeStyles[0],
+    glazeStyles.find((style) => style.value === value) ?? glazeStyles[0],
   );
 
   const contentTrigger = $derived(t(`glazeStyles.${currentStyle.value}.label`));
@@ -21,7 +21,9 @@
     <div class="p-2.5 doodle-blob bg-card border-2 border-foreground/10 bg-amber-500/10">
       <TargetIcon class="size-5 text-amber-600 dark:text-amber-400" />
     </div>
-    <span class="text-xl font-bold text-foreground/80 tracking-tight">{t("glazeStyleSelect.title")}</span>
+    <span class="text-xl font-bold text-foreground/80 tracking-tight"
+      >{t("glazeStyleSelect.title")}</span
+    >
   </div>
 
   <Select.Root type="single" bind:value>
@@ -37,7 +39,9 @@
             </div>
             <div class="flex flex-col gap-0.5">
               <span class="font-bold text-lg">{t(`glazeStyles.${style.value}.label`)}</span>
-              <span class="text-sm text-muted-foreground/80">{t(`glazeStyles.${style.value}.description`)}</span>
+              <span class="text-sm text-muted-foreground/80"
+                >{t(`glazeStyles.${style.value}.description`)}</span
+              >
             </div>
           </div>
         </Select.Item>

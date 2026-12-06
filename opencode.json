@@ -1,24 +1,16 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "instructions": [
-    "AGENTS.md",
-    "AGENT_DIRECTORY.md",
-    ".github/COMMIT_CONVENTION.md"
-  ],
+  "instructions": ["AGENTS.md", "AGENT_DIRECTORY.md", ".github/COMMIT_CONVENTION.md"],
   "formatter": {
-    "eslint": {
-      "command": ["pnpm", "eslint", "--fix", "$FILE"],
-      "extensions": [".ts", ".svelte", ".js", ".mjs"]
-    },
-    "rustfmt": {
-      "command": ["rustfmt", "$FILE"],
-      "extensions": [".rs"]
+    "oxfmt": {
+      "command": ["pnpm", "oxfmt", "$FILE"],
+      "extensions": [".ts", ".svelte", ".js", ".mjs", ".json", ".css", ".md"]
     }
   },
   "command": {
     "lint": {
       "template": "Run `pnpm lint` and fix all errors. Show me a summary of what was fixed.",
-      "description": "Run ESLint and fix all errors"
+      "description": "Run oxlint and fix all errors"
     },
     "check": {
       "template": "Run `pnpm check` to type-check the Svelte/TypeScript frontend. Fix any type errors found.",

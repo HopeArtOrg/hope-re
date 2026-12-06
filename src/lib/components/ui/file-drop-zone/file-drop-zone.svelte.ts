@@ -34,8 +34,7 @@ class FileDropZoneState {
       currentTarget: EventTarget;
     },
   ) {
-    if (this.opts.disabled.current || !this.canUploadFiles)
-      return;
+    if (this.opts.disabled.current || !this.canUploadFiles) return;
 
     e.preventDefault();
 
@@ -49,17 +48,15 @@ class FileDropZoneState {
       currentTarget: EventTarget & HTMLInputElement;
     },
   ) {
-    if (this.opts.disabled.current)
-      return;
+    if (this.opts.disabled.current) return;
 
     const selectedFiles = e.currentTarget.files;
 
-    if (!selectedFiles)
-      return;
+    if (!selectedFiles) return;
 
     await this.upload(Array.from(selectedFiles));
 
-    // this if a file fails and we upload the same file again we still get feedback
+    // SAFETY: This handler is bound to the file input, so target is an HTMLInputElement.
     (e.target as HTMLInputElement).value = "";
   }
 
@@ -70,31 +67,27 @@ class FileDropZoneState {
     if (this.opts.maxFiles.current !== undefined && fileNumber > this.opts.maxFiles.current)
       return "Maximum files uploaded";
 
-    if (!this.opts.accept.current)
-      return undefined;
+    if (!this.opts.accept.current) return undefined;
 
-    const acceptedTypes = this.opts.accept.current.split(",").map(a => a.trim().toLowerCase());
+    const acceptedTypes = this.opts.accept.current.split(",").map((a) => a.trim().toLowerCase());
     const fileType = file.type.toLowerCase();
     const fileName = file.name.toLowerCase();
 
     const isAcceptable = acceptedTypes.some((pattern) => {
-      // check extension like .mp4
       if (fileType === "" || pattern.startsWith(".")) {
         return fileName.endsWith(pattern);
       }
 
-      // if pattern has wild card like video/*
       if (pattern.endsWith("/*")) {
         const baseType = pattern.slice(0, pattern.indexOf("/*"));
+
         return fileType.startsWith(`${baseType}/`);
       }
 
-      // otherwise it must be a specific type like video/mp4
       return fileType === pattern;
     });
 
-    if (!isAcceptable)
-      return "File type not allowed";
+    if (!isAcceptable) return "File type not allowed";
 
     return undefined;
   }
@@ -126,17 +119,18 @@ class FileDropZoneState {
   };
 
   canUploadFiles = $derived.by(() => {
-    if (this.opts.disabled.current)
-      return false;
-    if (this.uploading)
-      return false;
+    if (this.opts.disabled.current) return false;
+
+    if (this.uploading) return false;
+
     if (
-      this.opts.maxFiles.current !== undefined
-      && this.opts.fileCount.current !== undefined
-      && this.opts.fileCount.current >= this.opts.maxFiles.current
+      this.opts.maxFiles.current !== undefined &&
+      this.opts.fileCount.current !== undefined &&
+      this.opts.fileCount.current >= this.opts.maxFiles.current
     ) {
       return false;
     }
+
     return true;
   });
 
@@ -145,8 +139,8 @@ class FileDropZoneState {
     id: this.opts.id.current,
     accept: this.opts.accept.current,
     multiple:
-      this.opts.maxFiles.current === undefined
-      || this.opts.maxFiles.current - (this.opts.fileCount.current ?? 0) > 1,
+      this.opts.maxFiles.current === undefined ||
+      this.opts.maxFiles.current - (this.opts.fileCount.current ?? 0) > 1,
     type: "file",
     onchange: this.onchange,
   }));
@@ -159,18 +153,18 @@ class FileDropZoneTrigger {
     e.preventDefault();
   }
 
-  ondrop(
+  async ondrop(
     e: DragEvent & {
       currentTarget: EventTarget & HTMLLabelElement;
     },
   ) {
-    this.rootState.ondrop(e);
+    await this.rootState.ondrop(e);
   }
 
   props = $derived.by(() => ({
-    "ondragover": this.ondragover.bind(this),
-    "ondrop": this.ondrop.bind(this),
-    "for": this.rootState.opts.id.current,
+    ondragover: this.ondragover.bind(this),
+    ondrop: this.ondrop.bind(this),
+    for: this.rootState.opts.id.current,
     "aria-disabled": !this.rootState.canUploadFiles,
   }));
 }
@@ -192,23 +186,25 @@ class FileDropZoneTextareaState {
     this.opts.ondragover.current?.(e);
   }
 
-  ondrop(e: Parameters<NonNullable<HTMLAttributes<HTMLTextAreaElement>["ondrop"]>>[0]) {
-    this.rootState.ondrop(e);
+  async ondrop(e: Parameters<NonNullable<HTMLAttributes<HTMLTextAreaElement>["ondrop"]>>[0]) {
+    await this.rootState.ondrop(e);
     this.opts.ondrop.current?.(e);
   }
 
   onpaste(e: Parameters<NonNullable<HTMLAttributes<HTMLTextAreaElement>["onpaste"]>>[0]) {
     const clipboardData = e.clipboardData;
+
     if (!clipboardData) {
       this.opts.onpaste.current?.(e);
+
       return;
     }
 
     const files = Array.from(clipboardData.items)
-      .map(item => item.getAsFile())
-      .filter(file => file !== null);
+      .map((item) => item.getAsFile())
+      .filter((file) => file !== null);
 
-    this.rootState.upload(files);
+    void this.rootState.upload(files);
 
     this.opts.onpaste.current?.(e);
   }

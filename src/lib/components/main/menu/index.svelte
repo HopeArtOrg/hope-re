@@ -36,21 +36,16 @@
   <div class="space-y-8 p-10 blue-note relative">
     <!-- Bird Doodle -->
     <div class="absolute -top-6 left-12 scale-110 opacity-60 decorative-doodle">
-      <svg width="30"
-           height="30"
-           viewBox="0 0 30 30"
-           fill="none"
-           xmlns="http://www.w3.org/2000/svg">
-        <path d="M10 20Q15 15 20 20Q25 15 25 10"
-              stroke="currentColor"
-              stroke-width="2" />
-        <path d="M10 20L8 22M12 20L10 22"
-              stroke="currentColor"
-              stroke-width="2" />
-        <circle cx="18"
-                cy="18"
-                r="1"
-                fill="currentColor" />
+      <svg
+        width="30"
+        height="30"
+        viewBox="0 0 30 30"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M10 20Q15 15 20 20Q25 15 25 10" stroke="currentColor" stroke-width="2" />
+        <path d="M10 20L8 22M12 20L10 22" stroke="currentColor" stroke-width="2" />
+        <circle cx="18" cy="18" r="1" fill="currentColor" />
       </svg>
     </div>
 
@@ -58,7 +53,9 @@
       <div class="p-3 rounded-lg bg-primary/10 doodle-blob shadow-sm">
         <SlidersVerticalIcon class="size-5 text-primary/70" />
       </div>
-      <h3 class="text-lg font-bold text-foreground/80 tracking-tight">{t("menu.artisticGuidance")}</h3>
+      <h3 class="text-lg font-bold text-foreground/80 tracking-tight">
+        {t("menu.artisticGuidance")}
+      </h3>
     </div>
 
     <div class="space-y-10">
@@ -83,8 +80,5 @@
     </div>
   </div>
 
-  <ProtectionProgress {isProcessing}
-                      {progress}
-                      {status}
-                      message={progressMessage} />
+  <ProtectionProgress {isProcessing} {progress} {status} message={progressMessage} />
 </div>

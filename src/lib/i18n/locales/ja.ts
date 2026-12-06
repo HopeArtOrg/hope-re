@@ -2,7 +2,8 @@ import type { Messages } from "./en";
 
 export const ja: Messages = {
   app: {
-    metaDescription: "Glaze、Nightshade、ブラインド電子透かしなどの高度なアルゴリズムで、あなたの画像を不正なAI学習から守ります。",
+    metaDescription:
+      "Glaze、Nightshade、ブラインド電子透かしなどの高度なアルゴリズムで、あなたの画像を不正なAI学習から守ります。",
     studioBadge: "Studio v2",
     logoAlt: "Hope:RE スタジオ ロゴ",
   },
@@ -76,7 +77,8 @@ export const ja: Messages = {
     fullscreenPreview: "全画面プレビュー",
   },
   glaze: {
-    basicApplied: "基本的な保護を適用しました。より精細な結果を得るには設定でAIモデルを追加してください。",
+    basicApplied:
+      "基本的な保護を適用しました。より精細な結果を得るには設定でAIモデルを追加してください。",
     phew: "ふぅ！",
     headsUp: "ご注意！",
     dontForgetPerspective: "遠近感をお忘れなく！",
@@ -142,7 +144,8 @@ export const ja: Messages = {
     initializing: "保護を初期化中...",
     starting: "画像の保護を開始します...",
     success: "画像を保護しました！",
-    fallbackWarning: "基本的なフォールバックで画像を保護しました。より強力な保護にはAIモデルをダウンロードしてください。",
+    fallbackWarning:
+      "基本的なフォールバックで画像を保護しました。より強力な保護にはAIモデルをダウンロードしてください。",
     failedMessage: "画像の保護に失敗しました。もう一度お試しください。",
     failedToast: "保護に失敗しました",
   },

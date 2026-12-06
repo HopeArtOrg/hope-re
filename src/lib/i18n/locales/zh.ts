@@ -2,7 +2,8 @@ import type { Messages } from "./en";
 
 export const zh: Messages = {
   app: {
-    metaDescription: "使用 Glaze、Nightshade 和盲水印等先进算法，保护你的图像免遭未经授权的 AI 训练。",
+    metaDescription:
+      "使用 Glaze、Nightshade 和盲水印等先进算法，保护你的图像免遭未经授权的 AI 训练。",
     studioBadge: "Studio v2",
     logoAlt: "Hope:RE Studio 徽标",
   },

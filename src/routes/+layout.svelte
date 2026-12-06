@@ -10,7 +10,13 @@
   import { onMount } from "svelte";
 
   import favicon from "$lib/assets/favicon.svg";
-  import { Header, MinimizedDock, ResourceDownloadGuard, UpdateDialog, WindowTitle } from "$lib/components";
+  import {
+    Header,
+    MinimizedDock,
+    ResourceDownloadGuard,
+    UpdateDialog,
+    WindowTitle,
+  } from "$lib/components";
   import { Toaster } from "$lib/components/ui/sonner";
   import { useI18n } from "$lib/stores/use-i18n.svelte";
   import { useTheme } from "$lib/stores/use-theme.svelte";
@@ -36,6 +42,7 @@
   onMount(async () => {
     await theme.initTheme();
     await i18n.initLocale();
+
     if (isWindows) {
       document.documentElement.dataset.platform = "windows";
     }

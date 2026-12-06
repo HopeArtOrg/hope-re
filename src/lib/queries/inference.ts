@@ -13,8 +13,7 @@ export type ExecutionProviderInfo = {
 export function useInferenceCapabilities() {
   return createQuery(() => ({
     queryKey: ["inference-capabilities"],
-    queryFn: async () =>
-      await invoke<InferenceCapabilities>("get_inference_capabilities"),
+    queryFn: async () => await invoke<InferenceCapabilities>("get_inference_capabilities"),
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
     retry: 2,

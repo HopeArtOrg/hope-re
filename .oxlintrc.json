@@ -1,0 +1,135 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "jsPlugins": [
+    {
+      "name": "hope",
+      "specifier": "./tools/oxlint/hope-re-plugin.mjs"
+    },
+    {
+      "name": "anti-slop",
+      "specifier": "./tools/oxlint/anti-slop/index.ts"
+    },
+    {
+      "name": "svelte",
+      "specifier": "eslint-plugin-svelte"
+    }
+  ],
+  "plugins": ["import", "oxc", "typescript", "unicorn"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "anti-slop/no-array-filter-map": "error",
+    "anti-slop/no-chained-type-assertions": "error",
+    "anti-slop/no-conditional-empty-object-spread": "error",
+    "anti-slop/no-known-value-widening": "error",
+    "anti-slop/no-module-mocking": "error",
+    "anti-slop/no-object-parameters": "error",
+    "anti-slop/no-reduce-accumulator-copy": "error",
+    "anti-slop/no-reflect-apply": "error",
+    "anti-slop/no-reflect-get": "error",
+    "anti-slop/no-runtime-typeof": [
+      "error",
+      {
+        "allowInTypeGuards": true
+      }
+    ],
+    "anti-slop/no-shape-in-symbol-names": "error",
+    "anti-slop/no-unknown-parameters": "error",
+    "anti-slop/no-unknown-returns": "error",
+    "anti-slop/no-unknown-type-aliases": "error",
+    "anti-slop/no-unsafe-dictionary-type": "error",
+    "anti-slop/no-widen-then-assert": "error",
+    "anti-slop/require-readable-spacing": "error",
+    "anti-slop/require-safety-comment-for-type-assertion": "error",
+    "hope/function-name-camel-case": "error",
+    "hope/no-comments": "error",
+    "hope/no-emoji": "error",
+    "hope/no-enum": "error",
+    "hope/no-oop": "error",
+    "eqeqeq": ["error", "always"],
+    "import/no-default-export": "error",
+    "max-lines": [
+      "error",
+      {
+        "max": 400
+      }
+    ],
+    "no-else-return": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "typescript/consistent-type-imports": [
+      "error",
+      {
+        "prefer": "type-imports",
+        "fixStyle": "separate-type-imports"
+      }
+    ],
+    "typescript/no-explicit-any": "error",
+    "unicorn/filename-case": [
+      "error",
+      {
+        "case": "kebabCase"
+      }
+    ],
+    "typescript/await-thenable": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-unnecessary-type-assertion": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/*.config.{js,mjs,ts}",
+        "**/svelte.config.js",
+        "**/vite.config.ts",
+        "**/jsrepo.config.ts"
+      ],
+      "rules": {
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      "files": ["**/*.svelte"],
+      "rules": {
+        "svelte/no-add-event-listener": "error",
+        "svelte/no-ignored-unsubscribe": "error",
+        "svelte/no-inspect": "error",
+        "svelte/no-store-async": "error",
+        "svelte/prefer-writable-derived": "error",
+        "svelte/require-stores-init": "error"
+      }
+    },
+    {
+      "files": ["src/lib/components/ui/file-drop-zone/**"],
+      "rules": {
+        "hope/no-oop": "off",
+        "typescript/unbound-method": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    ".agent/**",
+    ".agents/**",
+    ".claude/**",
+    ".codex/**",
+    ".direnv/**",
+    ".gemini/**",
+    ".opencode/**",
+    ".svelte-kit/**",
+    "build/**",
+    "graphify-out/**",
+    "node_modules/**",
+    "src-models/models/**",
+    "src-tauri/gen/**",
+    "src-tauri/target/**",
+    "static/**",
+    "pnpm-lock.yaml",
+    "skills-lock.json",
+    "tools/oxlint/**"
+  ],
+  "options": {
+    "typeAware": true
+  }
+}

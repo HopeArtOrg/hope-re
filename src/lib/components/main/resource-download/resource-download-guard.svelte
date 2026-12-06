@@ -26,17 +26,23 @@
   });
 
   $effect(() => {
-    if (mounted && !models.isLoading && !models.allReady && !models.isDownloading && !models.error) {
+    if (
+      mounted &&
+      !models.isLoading &&
+      !models.allReady &&
+      !models.isDownloading &&
+      !models.error
+    ) {
       models.startDownload();
     }
   });
 
   function formatBytes(bytes: number): string {
-    if (bytes === 0)
-      return "0 B";
+    if (bytes === 0) return "0 B";
     const k = 1024;
     const sizes = ["B", "KB", "MB", "GB"];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
+
     return `${(bytes / k ** i).toFixed(1)} ${sizes[i]}`;
   }
 
@@ -56,10 +62,7 @@
 
 {@render children()}
 
-<Dialog.Root
-  open={models.dialogOpen}
-  onOpenChange={() => {}}
->
+<Dialog.Root open={models.dialogOpen} onOpenChange={() => {}}>
   <Dialog.Content
     class="max-w-md"
     showCloseButton={false}
@@ -115,24 +118,32 @@
       <div class="space-y-4">
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs text-muted-foreground uppercase tracking-wider font-medium">{t("resources.overallProgress")}</span>
+            <span class="text-xs text-muted-foreground uppercase tracking-wider font-medium"
+              >{t("resources.overallProgress")}</span
+            >
             <span class="text-xs text-muted-foreground/60 font-medium tabular-nums">
               {Math.round(models.overallPercent)}&percnt;
             </span>
           </div>
-          <Progress value={models.overallPercent}
-                    max={100}
-                    class="h-1.5" />
+          <Progress value={models.overallPercent} max={100} class="h-1.5" />
         </div>
 
         <div class="space-y-2">
           {#each models.modelProgress as model (model.name)}
-            {const displayName = $derived(model.name.replace(MODEL_ALGO_SUFFIX, ""));}
-            <div class="flex items-center gap-3 p-2 rounded-lg bg-muted/20 border border-foreground/5">
-              <div class={cn(
-                "size-1.5 rounded-full shrink-0",
-                model.percent >= 100 ? "bg-emerald-500/40" : model.percent > 0 ? "bg-primary/40 animate-pulse" : "bg-muted-foreground/20",
-              )}></div>
+            {const displayName = $derived(model.name.replace(MODEL_ALGO_SUFFIX, ""))}
+            <div
+              class="flex items-center gap-3 p-2 rounded-lg bg-muted/20 border border-foreground/5"
+            >
+              <div
+                class={cn(
+                  "size-1.5 rounded-full shrink-0",
+                  model.percent >= 100
+                    ? "bg-emerald-500/40"
+                    : model.percent > 0
+                      ? "bg-primary/40 animate-pulse"
+                      : "bg-muted-foreground/20",
+                )}
+              ></div>
 
               <span class="text-xs text-muted-foreground/80 font-medium capitalize flex-1">
                 {displayName}
@@ -161,12 +172,7 @@
 
     {#if models.error}
       <Dialog.Footer>
-        <Button
-          variant="outline"
-          size="sm"
-          class="gap-2"
-          onclick={() => models.startDownload()}
-        >
+        <Button variant="outline" size="sm" class="gap-2" onclick={() => models.startDownload()}>
           <DownloadIcon class="size-4" />
           {t("resources.retryDownload")}
         </Button>

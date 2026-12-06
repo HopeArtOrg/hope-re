@@ -60,7 +60,7 @@ Patrick Hand for the handwritten artistic feel, tight heading spacing, and gener
 ```bash
 pnpm dev              # Vite dev server on port 3000
 pnpm tauri dev        # full desktop app development
-pnpm lint             # ESLint check
+pnpm lint             # oxlint check
 pnpm check            # svelte-kit sync + svelte-check
 ```
 

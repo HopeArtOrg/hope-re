@@ -8,36 +8,30 @@ let theme = $state<Theme>("system");
 let systemListenerBound = false;
 
 function applyTheme(themeValue: Theme) {
-  if (typeof document === "undefined")
-    return;
+  if (typeof document === "undefined") return;
 
   const root = document.documentElement;
 
   if (themeValue === "system") {
-    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-      .matches
-        ? "dark"
-        : "light";
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
 
     root.classList.toggle("dark", systemTheme === "dark");
-  }
-  else {
+  } else {
     root.classList.toggle("dark", themeValue === "dark");
   }
 }
 
 function bindSystemListener() {
-  if (systemListenerBound || typeof window === "undefined")
-    return;
+  if (systemListenerBound || typeof window === "undefined") return;
 
   systemListenerBound = true;
-  window
-    .matchMedia("(prefers-color-scheme: dark)")
-    .addEventListener("change", () => {
-      if (theme === "system") {
-        applyTheme("system");
-      }
-    });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    if (theme === "system") {
+      applyTheme("system");
+    }
+  });
 }
 
 export function useTheme() {
@@ -49,8 +43,7 @@ export function useTheme() {
       theme = savedTheme;
 
       applyTheme(savedTheme);
-    }
-    catch (error) {
+    } catch (error) {
       console.error("Failed to load theme:", error);
 
       theme = "system";
@@ -68,8 +61,7 @@ export function useTheme() {
       await store.set("theme", newTheme);
 
       applyTheme(newTheme);
-    }
-    catch (error) {
+    } catch (error) {
       console.error("Failed to save theme:", error);
     }
   }

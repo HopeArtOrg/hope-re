@@ -1,12 +1,10 @@
 <script lang="ts">
-  import type { Locale } from "$lib/i18n";
-
   import { LanguagesIcon } from "@lucide/svelte";
   import { Select as SelectPrimitive } from "bits-ui";
 
   import { Button } from "$lib/components/ui/button";
   import * as Select from "$lib/components/ui/select";
-  import { locales } from "$lib/i18n";
+  import { isLocale, locales } from "$lib/i18n";
   import { t, useI18n } from "$lib/stores/use-i18n.svelte";
 
   const i18n = useI18n();
@@ -14,13 +12,11 @@
   const value = $derived(i18n.getLocale());
 
   function handleChange(newValue: string) {
-    i18n.setLocale(newValue as Locale);
+    if (isLocale(newValue)) i18n.setLocale(newValue);
   }
 </script>
 
-<Select.Root type="single"
-             {value}
-             onValueChange={handleChange}>
+<Select.Root type="single" {value} onValueChange={handleChange}>
   <SelectPrimitive.Trigger>
     {#snippet child({ props })}
       <Button

@@ -23,15 +23,14 @@
     <div class="relative flex items-center justify-center size-7 rounded-md bg-primary/15 shrink-0">
       <DownloadIcon class="size-3.5 text-primary" />
       {#if models.isDownloading}
-        <span class="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-primary animate-pulse"></span>
+        <span class="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-primary animate-pulse"
+        ></span>
       {/if}
     </div>
     <div class="flex flex-col items-start gap-0.5 min-w-0">
       <span class="text-xs font-medium text-foreground leading-none">{t("resources.models")}</span>
       <div class="w-20">
-        <Progress value={models.overallPercent}
-                  max={100}
-                  class="h-1" />
+        <Progress value={models.overallPercent} max={100} class="h-1" />
       </div>
     </div>
     <span class="text-xs text-muted-foreground font-medium tabular-nums">
@@ -51,7 +50,8 @@
   >
     <div class="relative flex items-center justify-center size-7 rounded-md bg-primary/15 shrink-0">
       <CircleArrowUpIcon class="size-3.5 text-primary" />
-      <span class="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-primary animate-pulse"></span>
+      <span class="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-primary animate-pulse"
+      ></span>
     </div>
     <div class="flex flex-col items-start gap-0.5 min-w-0">
       <span class="text-xs font-medium text-foreground leading-none">
@@ -59,9 +59,7 @@
       </span>
       {#if updater.isDownloading}
         <div class="w-20">
-          <Progress value={updater.downloadProgress}
-                    max={100}
-                    class="h-1" />
+          <Progress value={updater.downloadProgress} max={100} class="h-1" />
         </div>
       {/if}
     </div>

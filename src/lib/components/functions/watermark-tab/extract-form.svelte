@@ -9,9 +9,7 @@
   } from "@lucide/svelte";
   import { toast } from "svelte-sonner";
 
-  import {
-    BaseImagePlaceholder,
-  } from "$lib/components";
+  import { BaseImagePlaceholder } from "$lib/components";
   import { Button } from "$lib/components/ui/button";
   import { Input } from "$lib/components/ui/input";
   import { useExtractWatermark } from "$lib/queries";
@@ -50,17 +48,20 @@
     if (!text || text.length === 0) {
       return false;
     }
+
     let printableCount = 0;
+
     for (let i = 0; i < text.length; i++) {
       const code = text.charCodeAt(i);
+
       if (code >= 32 && code !== 127) {
         printableCount++;
-      }
-      else if (code === 9 || code === 10 || code === 13) {
+      } else if (code === 9 || code === 10 || code === 13) {
         printableCount++;
       }
     }
-    return (printableCount / text.length) >= 0.70;
+
+    return printableCount / text.length >= 0.7;
   }
 
   $effect(() => {
@@ -86,15 +87,18 @@
   async function handleExtract() {
     if (!extractImage.originalImage) {
       toast.error(t("watermark.extract.uploadToScan"));
+
       return;
     }
 
     if (useCustomExtractSeed && !isValidSeed(extractSeedValue)) {
       toast.error(t("watermark.extract.invalidSeed"));
+
       return;
     }
 
     const currentRun = ++runId;
+
     if (resetTimer) {
       clearTimeout(resetTimer);
     }
@@ -110,7 +114,7 @@
     for (const step of steps) {
       progress = step.progress;
       progressMessage = step.message;
-      await new Promise(resolve => setTimeout(resolve, step.duration));
+      await new Promise((resolve) => setTimeout(resolve, step.duration));
     }
 
     try {
@@ -134,12 +138,12 @@
         extractedText = result;
         verificationState = "verified";
         toast.success(t("watermark.extract.revealed"));
-      }
-      else {
+      } else {
         extractedText = "";
         verificationState = "failed";
         toast.error(t("watermark.extract.noSignature"));
       }
+
       progress = 100;
       progressStatus = "success";
       resetTimer = setTimeout(() => {
@@ -149,16 +153,15 @@
           progressMessage = "";
         }
       }, SUCCESS_RESET_MS);
-    }
-    catch (error: any) {
+    } catch (error) {
       if (currentRun !== runId) {
         return;
       }
+
       progressStatus = "error";
       verificationState = "failed";
       toast.error(error instanceof Error ? error.message : String(error));
-    }
-    finally {
+    } finally {
       if (currentRun === runId) {
         isProcessing = false;
       }
@@ -167,6 +170,7 @@
 
   function handleCancel() {
     runId++;
+
     if (resetTimer) {
       clearTimeout(resetTimer);
     }
@@ -201,12 +205,18 @@
   </div>
 
   <div class="flex flex-col gap-6">
-    <div class="bg-teal-50/70 border-2 border-teal-200/50 dark:bg-teal-950/10 dark:border-teal-900/30 rounded-3xl p-8 flex flex-col gap-6 shadow-xl relative overflow-hidden doodle-line">
-      <div class="absolute -right-6 -bottom-6 opacity-[0.04] -rotate-12 text-8xl font-black tracking-widest pointer-events-none select-none text-teal-900 dark:text-teal-100">
+    <div
+      class="bg-teal-50/70 border-2 border-teal-200/50 dark:bg-teal-950/10 dark:border-teal-900/30 rounded-3xl p-8 flex flex-col gap-6 shadow-xl relative overflow-hidden doodle-line"
+    >
+      <div
+        class="absolute -right-6 -bottom-6 opacity-[0.04] -rotate-12 text-8xl font-black tracking-widest pointer-events-none select-none text-teal-900 dark:text-teal-100"
+      >
         印章
       </div>
 
-      <div class="flex items-center gap-3 bg-linear-to-r from-teal-500/10 to-emerald-500/10 text-teal-800 dark:text-teal-300 p-4 rounded-2xl border border-teal-200/30 dark:border-teal-900/20">
+      <div
+        class="flex items-center gap-3 bg-linear-to-r from-teal-500/10 to-emerald-500/10 text-teal-800 dark:text-teal-300 p-4 rounded-2xl border border-teal-200/30 dark:border-teal-900/20"
+      >
         <ScanLineIcon class="size-6 shrink-0" />
         <div>
           <h2 class="text-xl font-bold leading-none">{t("watermark.extract.settingsTitle")}</h2>
@@ -218,14 +228,18 @@
         <button
           type="button"
           disabled={isProcessing}
-          onclick={() => useCustomExtractSeed = !useCustomExtractSeed}
+          onclick={() => (useCustomExtractSeed = !useCustomExtractSeed)}
           class="flex items-center justify-between w-full text-left font-bold text-sm text-teal-800/80 dark:text-teal-400/80 hover:opacity-85 transition-opacity cursor-pointer disabled:pointer-events-none"
         >
           <span class="flex items-center gap-1.5">
             <KeyIcon class="size-4" />
             {t("watermark.extract.useDecryptionKey")}
           </span>
-          <ChevronDownIcon class="size-5 transition-transform duration-300 {useCustomExtractSeed ? "rotate-180 text-teal-500" : "text-muted-foreground/60"}" />
+          <ChevronDownIcon
+            class="size-5 transition-transform duration-300 {useCustomExtractSeed
+              ? 'rotate-180 text-teal-500'
+              : 'text-muted-foreground/60'}"
+          />
         </button>
         {#if useCustomExtractSeed}
           <div class="animate-in slide-in-from-top-2 fade-in duration-300">
@@ -242,7 +256,10 @@
       </div>
 
       <div class="flex flex-col gap-2">
-        <label for="length-input" class="text-sm font-bold flex items-center gap-1.5 text-teal-800/80 dark:text-teal-400/80">
+        <label
+          for="length-input"
+          class="text-sm font-bold flex items-center gap-1.5 text-teal-800/80 dark:text-teal-400/80"
+        >
           <BinaryIcon class="size-4" />
           {t("watermark.extract.expectedLength")}
         </label>
@@ -256,13 +273,21 @@
       </div>
 
       {#if progressStatus === "processing"}
-        <div class="flex flex-col gap-2 p-4 bg-teal-500/10 border-2 border-teal-500/20 rounded-xl doodle-line animate-in fade-in duration-300">
+        <div
+          class="flex flex-col gap-2 p-4 bg-teal-500/10 border-2 border-teal-500/20 rounded-xl doodle-line animate-in fade-in duration-300"
+        >
           <div class="flex items-center gap-3">
             <LoaderCircleIcon class="size-5 animate-spin text-teal-600 dark:text-teal-400" />
-            <span class="text-sm font-bold text-teal-800 dark:text-teal-300">{progressMessage}</span>
+            <span class="text-sm font-bold text-teal-800 dark:text-teal-300">{progressMessage}</span
+            >
           </div>
-          <div class="w-full bg-teal-500/10 h-3 rounded-full overflow-hidden border border-teal-200/20">
-            <div class="bg-teal-500 h-full transition-all duration-300" style="width: {progress}%"></div>
+          <div
+            class="w-full bg-teal-500/10 h-3 rounded-full overflow-hidden border border-teal-200/20"
+          >
+            <div
+              class="bg-teal-500 h-full transition-all duration-300"
+              style="width: {progress}%"
+            ></div>
           </div>
         </div>
       {/if}

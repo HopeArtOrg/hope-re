@@ -1,7 +1,4 @@
-import type {
-  ProtectionMenuProps,
-  ProtectionProgressProps,
-} from "$lib/components";
+import type { ProtectionMenuProps, ProtectionProgressProps } from "$lib/components";
 
 import { listen } from "@tauri-apps/api/event";
 import { toast } from "svelte-sonner";
@@ -79,14 +76,13 @@ export function useProtection() {
 
   async function startProgressListener() {
     stopProgressListener();
-    const unlisten = await listen<ProtectionProgress>(
-      "protection-progress",
-      (event) => {
-        const data = event.payload;
-        progress = Math.round(data.percent);
-        progressMessage = stageMessage(data.stage);
-      },
-    );
+
+    const unlisten = await listen<ProtectionProgress>("protection-progress", (event) => {
+      const data = event.payload;
+      progress = Math.round(data.percent);
+      progressMessage = stageMessage(data.stage);
+    });
+
     progressInterval = unlisten;
   }
 
@@ -143,8 +139,7 @@ export function useProtection() {
 
       if (result.model_used) {
         toast.success(t("protection.success"));
-      }
-      else {
+      } else {
         toast.warning(t("protection.fallbackWarning"));
       }
 
@@ -155,14 +150,14 @@ export function useProtection() {
           progressMessage = "";
         }
       }, SUCCESS_RESET_MS);
-    }
-    catch (error) {
+    } catch (error) {
       stopProgressListener();
 
       if (cancelling) {
         progress = 0;
         progressStatus = "idle";
         progressMessage = "";
+
         return;
       }
 
@@ -202,8 +197,7 @@ export function useProtection() {
 
     try {
       await cancelProtection();
-    }
-    catch (error) {
+    } catch (error) {
       console.error("Cancel protection error:", error);
     }
 
