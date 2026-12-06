@@ -68,6 +68,8 @@ The same role names and ownership exist in every client. A roster change lands i
 
 All shared and project skills live in `.agents/skills/`. Load the skill named by the roster before starting work that it covers. [SKILL.md](SKILL.md) is the human-readable catalog and `skills-lock.json` pins the installed sources.
 
+The `context7` skill is pinned to https://www.skills.sh/intellectronica/agent-skills/context7 and queries the Context7 HTTP API directly. The project does not configure a Context7 MCP server.
+
 When a skill is unavailable, follow the repository documents and say so in the report instead of inventing its guidance.
 
 Vendored skill text under `.agents/skills/` is upstream content and may keep its original glyphs and examples. The no-emoji rule applies to first-party files, commits, toasts, and logs.
