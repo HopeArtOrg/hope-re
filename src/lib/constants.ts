@@ -1,5 +1,5 @@
 import type { ProtectionMenuProps } from "./components";
-import type { Icon as IconType } from "@lucide/svelte";
+import type { LucideIcon } from "@lucide/svelte";
 
 import {
   BrushIcon,
@@ -24,7 +24,7 @@ export const MODEL_ALGO_SUFFIX = "_algorithm.onnx";
 
 export const algorithms: {
   value: Exclude<ProtectionMenuProps["algorithm"], undefined>;
-  icon: typeof IconType;
+  icon: LucideIcon;
   colour: string;
   bgColour: string;
 }[] = [
@@ -50,7 +50,7 @@ export const algorithms: {
 
 export const glazeStyles: {
   value: Exclude<ProtectionMenuProps["glazeStyle"], undefined>;
-  icon: typeof IconType;
+  icon: LucideIcon;
 }[] = [
   { value: "abstract", icon: LayersIcon },
   { value: "impressionist", icon: BrushIcon },
@@ -61,7 +61,7 @@ export const glazeStyles: {
 
 export const nightshadeTargets: {
   value: Exclude<ProtectionMenuProps["nightshadeTarget"], undefined>;
-  icon: typeof IconType;
+  icon: LucideIcon;
 }[] = [
   { value: "dog", icon: DogIcon },
   { value: "cat", icon: CatIcon },
@@ -76,7 +76,7 @@ export const nightshadeTargets: {
 export const qualityPresets: {
   value: number;
   key: string;
-  icon: typeof IconType;
+  icon: LucideIcon;
   colour: string;
 }[] = [
   {
