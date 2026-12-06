@@ -1,7 +1,10 @@
 use sysinfo::System;
 
 pub fn get_cpu_info() -> String {
-    let mut sys = System::new();
+    let mut sys = match System::new() {
+        Ok(sys) => sys,
+        Err(_) => return "Unknown CPU".to_string(),
+    };
     sys.refresh_cpu_all();
 
     sys.cpus()
