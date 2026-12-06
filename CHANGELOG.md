@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.5.3] - 2026-12-07
+
+### Added
+
+- Add x18n with JSON locale resources, a config, and `pnpm i18n:check` in the TypeScript lint workflow.
+- Add the reviewed Dependabot dependency batches for the frontend and Rust backend.
+
+### Changed
+
+- Move `en`, `vi`, `ja`, and `zh` from TypeScript modules to JSON resources while keeping the typed `t()` runtime.
+- Update Svelte 5.60, Vite 8.4, Tauri 2.13, Lucide 1.87, Tailwind Variants 4, and the testing stack.
+- Update sysinfo 0.40, base64 0.23, sha2 0.11, and the backend minor/patch group.
+
+### Fixed
+
+- Adapt the system info collectors to the fallible sysinfo 0.40 constructors.
+- Format the sha2 0.11 digest as lowercase hex.
+- Use the `LucideIcon` type after the Lucide 1.87 update.
+- Build release artifacts with the CPU ONNX Runtime feature set until the ort GPU bundles resolve on the runners.
+
 ## [2.5.2] - 2026-12-07
 
 ### Added
