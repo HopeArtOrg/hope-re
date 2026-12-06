@@ -113,7 +113,7 @@ Skills are installed under `.agents/skills/` and shared sources are pinned in `s
 | `pragmatic-functional-programming`    | Practical FP without academic overhead          |
 | `functional-programming-fundamentals` | Pure functions, composition, currying           |
 | `find-skills`                         | Discover a skill for a missing capability       |
-| `context7`                            | Current library documentation from Context7     |
+| `context7`                            | Current library docs via skills.sh/context7     |
 
 ### Frontend
 

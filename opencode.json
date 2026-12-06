@@ -5,13 +5,6 @@
     "AGENT_DIRECTORY.md",
     ".github/COMMIT_CONVENTION.md"
   ],
-  "mcp": {
-    "context7": {
-      "type": "remote",
-      "url": "https://mcp.context7.com/mcp",
-      "enabled": true
-    }
-  },
   "formatter": {
     "eslint": {
       "command": ["pnpm", "eslint", "--fix", "$FILE"],
