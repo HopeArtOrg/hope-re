@@ -20,6 +20,15 @@ Runs on every pull request into `main`:
 
 The same check runs locally before every commit: Lefthook's pre-commit job executes `pnpm lint`.
 
+## Split Workflows
+
+| Workflow        | Scope                                 | Commands                                                               |
+| --------------- | ------------------------------------- | ---------------------------------------------------------------------- |
+| `ts-lint.yml`   | TypeScript, Svelte, config, and tests | `pnpm lint`, `pnpm format:check`                                       |
+| `ts-test.yml`   | Frontend behavior                     | `pnpm check`, `pnpm test:coverage`, coverage artifact                  |
+| `rust-lint.yml` | Rust sources and tests                | `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings` |
+| `rust-test.yml` | Rust behavior                         | `cargo test --tests`                                                   |
+
 ## Release Pipeline (`publish.yml`)
 
 Triggered by pushing a semver tag such as `v2.5.0`. Releases are driven by tags, not by pushes to `main`.

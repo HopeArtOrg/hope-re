@@ -67,6 +67,7 @@ fn expand_edge_weights(edge_weights: &[f32], num_elements: usize) -> Vec<f32> {
 
 const MOMENTUM_BETA: f32 = 0.85;
 
+#[allow(clippy::too_many_arguments)]
 pub fn spsa_pgd_on_tile(
     session: &mut Session,
     base_tile: &Array4<f32>,

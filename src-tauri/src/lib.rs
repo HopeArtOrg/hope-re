@@ -1,10 +1,10 @@
-mod blind_watermark;
+pub mod blind_watermark;
 mod commands;
 #[cfg(not(all(target_os = "android", not(target_arch = "aarch64"))))]
 mod onnx_integration;
 #[cfg(all(target_os = "android", not(target_arch = "aarch64")))]
 mod onnx_stubs;
-mod system_info;
+pub mod system_info;
 
 use commands::{
     cancel_protection, check_models_status, download_model, embed_watermark, extract_watermark,

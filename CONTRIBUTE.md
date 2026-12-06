@@ -39,10 +39,17 @@ cargo fmt                  # format Rust code (rustfmt)
 
 ## Testing
 
-No test framework is currently configured. There are no test files in the repo.
-The agent test-first gate still applies: write the failing test before implementing a behavior change.
-When the changed layer has no harness, add it with the first change. Use `vitest` for frontend and
-`cargo test` for Rust.
+Vitest covers the frontend and Cargo covers the Rust backend. The test layout mirrors the tachyon
+project: category folders under `tests/` for frontend and `src-tauri/tests/` for Rust.
+
+```bash
+pnpm test                  # Vitest run
+pnpm test:watch            # Vitest watch
+pnpm test:coverage         # Vitest with v8 coverage
+cargo test --tests         # Rust integration tests, from src-tauri/
+```
+
+The agent test-first gate applies: write the failing test before implementing a behavior change.
 
 ## Pre-commit Hooks
 
