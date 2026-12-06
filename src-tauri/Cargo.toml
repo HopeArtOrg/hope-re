@@ -79,8 +79,6 @@ ort = { version = "=2.0.0-rc.12", default-features = false, features = [
 [target."cfg(windows)".dependencies]
 ort = { version = "=2.0.0-rc.12", default-features = false, features = [
   "copy-dylibs",
-  "cuda",
-  "directml",
   "download-binaries",
   "ndarray",
   "tls-rustls",
