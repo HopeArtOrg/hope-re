@@ -63,6 +63,7 @@ Shared modes: `ponytail` for the smallest working solution and `caveman` for com
 
 | Change area       | Checks                                                                |
 | ----------------- | --------------------------------------------------------------------- |
+| Behavioral change | Failing test first, then the focused test and the full suite          |
 | Documentation     | `pnpm lint`                                                           |
 | Frontend          | `pnpm lint`, `pnpm check`                                             |
 | Backend           | `cargo check`, `cargo clippy`, `pnpm lint` when the web surface moves |
