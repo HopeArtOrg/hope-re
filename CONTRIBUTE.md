@@ -32,7 +32,8 @@ If adding tests, use `vitest` for frontend and `cargo test` for Rust.
 
 ## Pre-commit Hooks
 
-Husky runs `lint-staged` on pre-commit which executes `pnpm lint` on all staged files.
+Lefthook runs the `pre-commit` job from `.lefthook.yml`, which executes `pnpm lint`.
+Install the hooks with `pnpm install` (the `prepare` script runs `lefthook install`).
 Always run `pnpm lint` before committing.
 
 ## Commit Convention
