@@ -13,6 +13,14 @@
 
 `.opencode/agents/` and `.codex/agents/` are the source of truth for role bodies. `.claude/agents/` and `.agents/agents/` mirror them, so a role change lands in all four locations in one commit.
 
+## Model Policy
+
+On this machine every OpenCode agent pins `opencode-go/deepseek-v4.1-flash#max` (DeepSeek V4.1 Flash 1017), and `opencode.json` sets the same model as the project default. Claude Code and Antigravity use `model: inherit`; Codex uses its configured default. Every Orca dispatch for these roles passes the OpenCode model explicitly.
+
+## Orca
+
+Multi-agent work runs through Orca worktrees, agent launches, and `orca orchestration`. Load `orca-cli` and `orchestration` before dispatching, accepting, or handing off work. Every dispatch passes `--model opencode-go/deepseek-v4.1-flash#max` for OpenCode workers. Report the worktree, agent handle, prompt outcome, and verification evidence; never type into another agent's terminal when Orca mail can carry the message.
+
 Codex child agents inherit the parent turn's sandbox and approval state. A role file's `sandbox_mode` is advisory there, so spawn read-only work from a read-only Codex session.
 
 ## Workflow Roles
@@ -59,7 +67,7 @@ No phase is complete until its output is returned. A pull request is ready only 
 | `release`    | `nix-best-practices`, `git-workflow-and-versioning`, `tauri-v2`, `github-actions`                                                                                                                                                                                                    |
 | `docs`       | `documentation-and-adrs`, `git-workflow-and-versioning`, `find-skills`, `context7`                                                                                                                                                                                                   |
 
-Every role also loads `graphify` and follows the graph-first gate in [AGENTS.md](AGENTS.md).
+Every role also loads `graphify` and follows the graph-first gate in [AGENTS.md](AGENTS.md). Every role also loads `orca-cli` and `orchestration` for multi-agent work, and follows the model policy and Orca contract above.
 
 Shared modes: `ponytail` for the smallest working solution and `caveman` for compressed output. Load them only when the user asks or the task calls for them. Use `find-skills` when a task needs a capability that no installed skill covers.
 

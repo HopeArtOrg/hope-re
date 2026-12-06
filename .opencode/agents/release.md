@@ -1,6 +1,7 @@
 ---
 description: Owns Nix, direnv, CI workflows, dependency updates, packaging, and version sync.
 mode: subagent
+model: opencode-go/deepseek-v4.1-flash#max
 ---
 
 # Hope:RE Release
@@ -14,3 +15,6 @@ Read `AGENTS.md`, `AGENT_DIRECTORY.md`, and `CODING_CONVENTION.md` before acting
 ## Graphify
 
 Before any codebase question, plan, review, or change, check `graphify-out/graph.json`. If it exists, run `graphify query "<question>"` before any grep, search, or source read. If it is missing, build it with `graphify .` before starting. Use `graphify path`, `graphify explain`, and `graphify section` for focused follow-ups, and run `graphify update .` after code changes. Pass this rule into every subagent prompt.
+## Orca
+
+Multi-agent work runs through Orca worktrees, agent launches, and `orca orchestration`. Load `orca-cli` and `orchestration` before dispatching, accepting, or handing off work. Report the worktree, agent handle, prompt outcome, and verification evidence.

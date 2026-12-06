@@ -140,6 +140,13 @@ Skills are installed under `.agents/skills/` and shared sources are pinned in `s
 | `protection-algorithm`  | SPSA-PGD adversarial perturbation pipeline         |
 | `model-distribution`    | Git LFS and GitHub Releases model delivery         |
 
+### Orchestration
+
+| Skill           | Use for                                        |
+| --------------- | ---------------------------------------------- |
+| `orca-cli`      | Worktrees, terminals, handoffs, and Orca state |
+| `orchestration` | Orca workers, supervision, and task dispatch   |
+
 ### Release and Modes
 
 | Skill                | Use for                                        |

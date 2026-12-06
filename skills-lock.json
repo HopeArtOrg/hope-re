@@ -142,6 +142,22 @@
       "source": "alleneubank/claude-code",
       "sourceType": "github"
     },
+    "orca-cli": {
+      "commit": "89861279affe9f1fc1f5346c019df10dd35b9e12",
+      "computedHash": "7d309629c4fa9b197342f242eb590b80ab6ac9e3f1fd41baf922eab2881664f3",
+      "installMode": "copy",
+      "skillPath": "skills/orca-cli/SKILL.md",
+      "source": "stablyai/orca",
+      "sourceType": "github"
+    },
+    "orchestration": {
+      "commit": "89861279affe9f1fc1f5346c019df10dd35b9e12",
+      "computedHash": "335a41b8a238ba587e3129d7755bc9c324b4e9240bfebbac2beaa7823c2a72a7",
+      "installMode": "copy",
+      "skillPath": "skills/orchestration/SKILL.md",
+      "source": "stablyai/orca",
+      "sourceType": "github"
+    },
     "planning-and-task-breakdown": {
       "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "computedHash": "fcce61a29cf1364e78761639c0eaddd97c033e64531749f62b000c9d0a257f21",

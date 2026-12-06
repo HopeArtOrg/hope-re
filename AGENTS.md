@@ -77,6 +77,11 @@ A change is done only when the owning role reports:
 | Google Antigravity | `.agents/agents/`   | `AGENTS.md`, `.agents/rules/`, `.agents/workflows/` |
 
 The same role names and ownership exist in every client. A roster change lands in all four locations in one commit.
+On this machine, OpenCode agents pin `opencode-go/deepseek-v4.1-flash#max` (DeepSeek V4.1 Flash 1017), and `opencode.json` sets it as the project default. Claude Code and Antigravity inherit their parent model; Codex uses its configured default.
+
+## Orca
+
+Multi-agent work runs through Orca worktrees, agent launches, and `orca orchestration`. Load `orca-cli` and `orchestration` before dispatching, accepting, or handing off work. Every OpenCode dispatch passes `--model opencode-go/deepseek-v4.1-flash#max`. Report the worktree, agent handle, prompt outcome, and verification evidence; use Orca mail instead of typing into another agent's terminal.
 
 ## Skills
 
