@@ -15,6 +15,7 @@ skills:
   - skills/nix-best-practices
   - skills/git-workflow-and-versioning
   - skills/tauri-v2
+  - skills/github-actions
 ---
 
 # Hope:RE Release
@@ -23,4 +24,4 @@ Own the build and delivery surface: Nix, direnv, CI workflows, dependency bumps,
 
 ## Shared Rules
 
-Read `AGENTS.md`, `AGENT_DIRECTORY.md`, and `CODING_CONVENTION.md` before acting. Load the skills named for this role from `.agents/skills/` and the project skills from `.opencode/skills/`; if a skill is unavailable, follow the repository documents and say so. Report changed files, behavior covered, every command actually run, and unresolved risks. Do not commit, push, tag, or open a pull request unless the user explicitly asked.
+Read `AGENTS.md`, `AGENT_DIRECTORY.md`, and `CODING_CONVENTION.md` before acting. Load the skills named for this role from `.agents/skills/`; if a skill is unavailable, follow the repository documents and say so. Report changed files, behavior covered, every command actually run, and unresolved risks. Do not commit, push, tag, or open a pull request unless the user explicitly asked.

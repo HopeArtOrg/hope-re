@@ -13,14 +13,16 @@
 
 `.opencode/agents/` and `.codex/agents/` are the source of truth for role bodies. `.claude/agents/` and `.agents/agents/` mirror them, so a role change lands in all four locations in one commit.
 
+Codex child agents inherit the parent turn's sandbox and approval state. A role file's `sandbox_mode` is advisory there, so spawn read-only work from a read-only Codex session.
+
 ## Workflow Roles
 
-| Role         | Owns                                                                                                                                        | OpenCode permissions                                             | Codex sandbox     | Claude Code tools                     |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------- | ------------------------------------- |
-| `architect`  | Scoped plans, ownership boundaries, acceptance criteria, and the failing test or smallest failing check each slice needs. Never implements. | `edit: deny`                                                     | `read-only`       | `Read, Grep, Glob, Bash`              |
-| `developer`  | The assigned slice only, inside the architect scope, tests first; when no harness exists, add it with the first change.                     | default (write)                                                  | `workspace-write` | `Read, Grep, Glob, Bash, Edit, Write` |
-| `reviewer`   | Independent review of the diff and evidence: correctness, ownership, security, compatibility, tests, conventions, and scope.                | `edit` deny; `shell` denied except `git diff*` and `git status*` | `read-only`       | `Read, Grep, Glob, Bash`              |
-| `integrator` | Ownership overlaps, finding routing, final combined diff, required verification, and delivery summary. Write without commit or push.        | default (write)                                                  | `workspace-write` | `Read, Grep, Glob, Bash, Edit, Write` |
+| Role         | Owns                                                                                                                                        | OpenCode permissions                                                                                                   | Codex sandbox     | Claude Code tools                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------- |
+| `architect`  | Scoped plans, ownership boundaries, acceptance criteria, and the failing test or smallest failing check each slice needs. Never implements. | `edit: deny`                                                                                                           | `read-only`       | `Read, Grep, Glob, Bash`              |
+| `developer`  | The assigned slice only, inside the architect scope, tests first; when no harness exists, add it with the first change.                     | default (write)                                                                                                        | `workspace-write` | `Read, Grep, Glob, Bash, Edit, Write` |
+| `reviewer`   | Independent review of the diff and evidence: correctness, ownership, security, compatibility, tests, conventions, and scope.                | `edit` deny; `shell` denied except `git diff*`, `git status*`, `git show*`, `git log*`, and read-only `gh pr` commands | `read-only`       | `Read, Grep, Glob, Bash`              |
+| `integrator` | Ownership overlaps, finding routing, final combined diff, required verification, and delivery summary. Write without commit or push.        | default (write)                                                                                                        | `workspace-write` | `Read, Grep, Glob, Bash, Edit, Write` |
 
 ## Domain Specialists
 
@@ -45,19 +47,19 @@ No phase is complete until its output is returned. A pull request is ready only 
 
 ## Skill Coverage
 
-| Role         | Required skills                                                                                                                                                          |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `architect`  | `planning-and-task-breakdown`, `code-review-and-quality`, `git-workflow-and-versioning`, `context7`                                                                      |
-| `developer`  | `test-driven-development`, `incremental-implementation`, `debugging-and-error-recovery`, `context7`, plus every skill required by the owning specialist                  |
-| `reviewer`   | `code-review-and-quality`, `security-and-hardening`, `context7`, plus the domain skill for the changed layer                                                             |
-| `integrator` | `git-workflow-and-versioning`, `code-review-and-quality`, `test-driven-development`, `context7`                                                                          |
-| `frontend`   | `svelte-component`, `svelte5-best-practices`, `svelte-code-writer`, `typescript-advanced-types`, `tanstack-query`, `ui-ux-pro-max`, `frontend-design`, `chrome-devtools` |
-| `backend`    | `tauri-command`, `tauri-v2`, `rust-best-practices`, `security-and-hardening`                                                                                             |
-| `ml`         | `onnx-rust-integration`, `onnx-export`, `protection-algorithm`, `model-distribution`                                                                                     |
-| `release`    | `nix-best-practices`, `git-workflow-and-versioning`, `tauri-v2`                                                                                                          |
-| `docs`       | `documentation-and-adrs`, `git-workflow-and-versioning`, `context7`                                                                                                      |
+| Role         | Required skills                                                                                                                                                                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `architect`  | `planning-and-task-breakdown`, `code-review-and-quality`, `git-workflow-and-versioning`, `codebase-design`, `improve-codebase-architecture`, `grill-me`, `context7`                                                                                                                  |
+| `developer`  | `test-driven-development`, `incremental-implementation`, `debugging-and-error-recovery`, `pragmatic-functional-programming`, `functional-programming-fundamentals`, `typescript-best-practices`, `install-anti-slop`, `context7`, plus every skill required by the owning specialist |
+| `reviewer`   | `code-review-and-quality`, `thermo-nuclear-code-quality-review`, `untangle-codebase`, `security-and-hardening`, `context7`, plus the domain skill for the changed layer                                                                                                              |
+| `integrator` | `git-workflow-and-versioning`, `code-review-and-quality`, `test-driven-development`, `codebase-design`, `context7`                                                                                                                                                                   |
+| `frontend`   | `svelte-component`, `svelte5-best-practices`, `svelte-code-writer`, `typescript-advanced-types`, `typescript-best-practices`, `tanstack-query`, `ui-ux-pro-max`, `frontend-design`, `chrome-devtools`                                                                                |
+| `backend`    | `tauri-command`, `tauri-v2`, `rust-best-practices`, `security-and-hardening`                                                                                                                                                                                                         |
+| `ml`         | `onnx-rust-integration`, `onnx-export`, `protection-algorithm`, `model-distribution`                                                                                                                                                                                                 |
+| `release`    | `nix-best-practices`, `git-workflow-and-versioning`, `tauri-v2`, `github-actions`                                                                                                                                                                                                    |
+| `docs`       | `documentation-and-adrs`, `git-workflow-and-versioning`, `find-skills`, `context7`                                                                                                                                                                                                   |
 
-Shared modes: `ponytail` for the smallest working solution and `caveman` for compressed output. Load them only when the user asks or the task calls for them.
+Shared modes: `ponytail` for the smallest working solution and `caveman` for compressed output. Load them only when the user asks or the task calls for them. Use `find-skills` when a task needs a capability that no installed skill covers.
 
 ## Required Checks
 
