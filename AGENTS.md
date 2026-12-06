@@ -42,6 +42,20 @@ The complete standards live in [CODING_CONVENTION.md](CODING_CONVENTION.md). The
 - Report every command actually run and its outcome. Never claim an unrun check passed and never weaken a gate.
 - Do not commit, push, tag, or open a pull request unless the user asked for it.
 
+## Test-First Gate
+
+Always write tests before implementing anything.
+
+1. Write the failing test that describes the behavior.
+2. Run it and confirm it fails for the expected reason.
+3. Write the smallest implementation that passes.
+4. Run the focused test, then the full suite.
+5. Refactor only with the suite green.
+
+If the changed layer has no test harness, add the harness as part of the first change. A bug fix starts with a test that reproduces the bug. A behavior-preserving refactor keeps the existing tests green and adds characterization coverage when the behavior is not already covered.
+
+Never claim a test passed unless the command was run. Report the command and its result. A failing check is acceptable only when the missing harness is part of the scheduled work and the gap is reported.
+
 ## Workflow
 
 Multi-part work follows the roster sequence: architect, developer, reviewer, integrator. Each role has one owner per file and one writer at a time. Cross-scope work is handed to the owning specialist instead of edited in the same pass. The full contract is in [AGENT_DIRECTORY.md](AGENT_DIRECTORY.md).

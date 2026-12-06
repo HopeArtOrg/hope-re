@@ -28,7 +28,9 @@ cargo fmt                  # format Rust code (rustfmt)
 ## Testing
 
 No test framework is currently configured. There are no test files in the repo.
-If adding tests, use `vitest` for frontend and `cargo test` for Rust.
+The agent test-first gate still applies: write the failing test before implementing a behavior change.
+When the changed layer has no harness, add it with the first change. Use `vitest` for frontend and
+`cargo test` for Rust.
 
 ## Pre-commit Hooks
 
