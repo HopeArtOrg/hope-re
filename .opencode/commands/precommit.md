@@ -5,7 +5,7 @@ agent: build
 
 Run the full pre-commit validation pipeline:
 
-1. `pnpm lint` -- ESLint check (this is what the Husky pre-commit hook runs)
+1. `pnpm lint` -- ESLint check (this is what the Lefthook pre-commit hook runs)
 2. `pnpm check` -- SvelteKit + svelte-check for TypeScript errors
 3. `cargo check` in `src-tauri/` -- Rust compilation check
 4. `cargo clippy` in `src-tauri/` -- Rust linting

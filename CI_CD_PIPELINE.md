@@ -18,7 +18,7 @@ Runs on every pull request into `main`:
 3. `pnpm install --frozen-lockfile`.
 4. `pnpm lint` (strict ESLint; it replaces Prettier and also covers JSON, YAML, and Markdown).
 
-The same check runs locally before every commit: Husky's pre-commit hook executes `lint-staged`, which runs `pnpm lint` on staged files.
+The same check runs locally before every commit: Lefthook's pre-commit job executes `pnpm lint`.
 
 ## Release Pipeline (`publish.yml`)
 
