@@ -83,7 +83,7 @@ ort = { version = "=2.0.0-rc.12", default-features = false, features = [
   "ndarray",
   "tls-rustls",
 ] }
-windows = { version = "0.61.3", features = ["Win32_Graphics_Dxgi", "Win32_System_Com"] }
+windows = { version = "0.62.2", features = ["Win32_Graphics_Dxgi", "Win32_System_Com"] }
 
 [[test]]
 name = "system_info"
