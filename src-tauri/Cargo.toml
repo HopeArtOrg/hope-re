@@ -17,7 +17,7 @@ default = []
 cuda = ["ort/cuda"]
 
 [dependencies]
-base64 = "0.22"
+base64 = "0.23"
 blind_watermark = "0.1"
 futures-util = "0.3"
 image = "0.25"
