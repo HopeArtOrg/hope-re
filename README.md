@@ -165,6 +165,10 @@ The CI pipeline (`publish.yml`) builds signed desktop installers on every push t
 
 ONNX models are uploaded to GitHub Releases alongside the installers. The built-in auto-updater checks for new versions on launch and supports in-app download and install.
 
+## Contributing and Agent Docs
+
+See [CONTRIBUTE.md](CONTRIBUTE.md) for setup, development, and release workflow. The agent roster and ownership map is in [AGENT_DIRECTORY.md](AGENT_DIRECTORY.md), and the shared skill catalog is in [SKILL.md](SKILL.md).
+
 ## License
 
 [MIT](LICENSE) -- Copyright (c) 2025 HopeArtOrg
