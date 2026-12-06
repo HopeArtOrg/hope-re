@@ -11,3 +11,7 @@
 - Load project and shared skills from `.agents/skills/`. If a skill is unavailable, follow the repository documents and say so.
 - Do not add comments that narrate a diff. Comments explain invariants, ownership, or a deliberate divergence.
 - Do not commit, push, tag, or open a pull request unless the user explicitly asked for it.
+
+## Graphify
+
+Before any codebase question, plan, review, or change, check `graphify-out/graph.json`. If it exists, run `graphify query "<question>"` before any grep, search, or source read. If it is missing, build it with `graphify .` before starting. Run `graphify update .` after code changes. Pass this rule into every subagent prompt.
