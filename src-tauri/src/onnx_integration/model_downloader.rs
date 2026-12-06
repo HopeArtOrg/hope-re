@@ -93,7 +93,11 @@ async fn verify_file_integrity(path: &PathBuf, model_name: &str) -> Result<(), S
 
     let mut hasher = sha2::Sha256::new();
     hasher.update(&file_data);
-    let computed_hash = format!("{:x}", hasher.finalize());
+    let computed_hash: String = hasher
+        .finalize()
+        .iter()
+        .map(|byte| format!("{:02x}", byte))
+        .collect();
 
     log::info!(
         "Verified {} with SHA256: {}",
