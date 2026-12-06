@@ -115,7 +115,7 @@ fn execute_protection(
                 "noise_algorithm.onnx",
                 params,
                 iterations,
-                |s, i| run_noise_model(s, i),
+                run_noise_model,
                 |img, i, iter| apply_fallback_noise(img, i, get_now_seed(), iter),
                 "Noise",
                 settings.intensity,
@@ -161,6 +161,7 @@ fn execute_protection(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run_with_model<F, G>(
     app: &tauri::AppHandle,
     state: &ProtectionState,

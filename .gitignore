@@ -35,3 +35,6 @@ vite.config.ts.timestamp-*
 
 # Graphify local cache
 graphify-out/
+
+# Test coverage
+coverage/

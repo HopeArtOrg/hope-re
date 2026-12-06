@@ -107,6 +107,15 @@
         "hope/no-oop": "off",
         "typescript/unbound-method": "off"
       }
+    },
+    {
+      "files": ["tests/**"],
+      "rules": {
+        "anti-slop/no-module-mocking": "off",
+        "anti-slop/no-object-parameters": "off",
+        "anti-slop/no-runtime-typeof": "off",
+        "hope/no-oop": "off"
+      }
     }
   ],
   "ignorePatterns": [

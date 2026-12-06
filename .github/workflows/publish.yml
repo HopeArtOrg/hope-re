@@ -21,11 +21,11 @@ jobs:
             arch: x86_64
 
           - platform: ubuntu-24.04
-            args: ""
+            args: "--features cuda"
             arch: amd64
 
           - platform: ubuntu-24.04-arm
-            args: ""
+            args: "--features cuda"
             arch: arm64
 
     runs-on: ${{ matrix.platform }}

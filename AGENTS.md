@@ -105,6 +105,7 @@ pnpm dev           # Vite dev server on port 3000
 pnpm lint          # oxlint check
 pnpm format        # oxfmt
 pnpm check         # svelte-kit sync + svelte-check
+pnpm test          # Vitest unit and component tests
 pnpm tauri dev     # full desktop app development
 pnpm tauri build   # production desktop build
 ```
@@ -115,6 +116,7 @@ Rust, from `src-tauri/`:
 cargo check        # type check
 cargo clippy       # lint
 cargo fmt          # format
+cargo test --tests # Rust integration tests
 ```
 
 OpenCode commands in `.opencode/commands/`:

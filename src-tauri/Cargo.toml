@@ -12,6 +12,10 @@ rust-version = "1.93.1"
 crate-type = ["cdylib", "rlib", "staticlib"]
 name = "hope_remake_lib"
 
+[features]
+default = []
+cuda = ["ort/cuda"]
+
 [dependencies]
 base64 = "0.22"
 blind_watermark = "0.1"
@@ -56,7 +60,6 @@ ort = { version = "2.0.0-rc.12", default-features = false, features = [
 [target.'cfg(all(target_os = "linux", not(target_os = "android")))'.dependencies]
 ort = { version = "2.0.0-rc.12", default-features = false, features = [
   "copy-dylibs",
-  "cuda",
   "download-binaries",
   "ndarray",
   "tls-rustls",
@@ -82,3 +85,11 @@ ort = { version = "2.0.0-rc.12", default-features = false, features = [
   "tls-rustls",
 ] }
 windows = { version = "0.61.3", features = ["Win32_Graphics_Dxgi", "Win32_System_Com"] }
+
+[[test]]
+name = "system_info"
+path = "tests/system-info-test/system_info_test.rs"
+
+[[test]]
+name = "blind_watermark"
+path = "tests/blind-watermark-test/watermark_test.rs"
