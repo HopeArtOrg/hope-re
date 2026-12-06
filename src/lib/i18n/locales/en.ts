@@ -2,7 +2,8 @@ export type Messages = typeof en;
 
 export const en = {
   app: {
-    metaDescription: "Protect your images from unauthorized AI training with advanced algorithms like Glaze, Nightshade, and Blind Watermarking.",
+    metaDescription:
+      "Protect your images from unauthorized AI training with advanced algorithms like Glaze, Nightshade, and Blind Watermarking.",
     studioBadge: "Studio v2",
     logoAlt: "Hope:RE Studio Logo",
   },
@@ -109,7 +110,7 @@ export const en = {
   intensity: {
     title: "Protect Power",
     aria: "Intensity control",
-    hint: "Controls how thick the \"ink\" is. Higher power means stronger protection, but more visible changes to your sketch.",
+    hint: 'Controls how thick the "ink" is. Higher power means stronger protection, but more visible changes to your sketch.',
     lowInk: "Low Ink",
     nice: "Nice",
     fullInk: "FULL INK",
@@ -142,7 +143,8 @@ export const en = {
     initializing: "Initializing protection...",
     starting: "Starting image protection...",
     success: "Image protected successfully!",
-    fallbackWarning: "Image protected with basic fallback. Download AI models for stronger protection.",
+    fallbackWarning:
+      "Image protected with basic fallback. Download AI models for stronger protection.",
     failedMessage: "Failed to protect image. Please try again.",
     failedToast: "Protection failed",
   },

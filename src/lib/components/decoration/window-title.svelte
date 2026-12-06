@@ -1,10 +1,5 @@
 <script lang="ts">
-  import {
-    MaximizeIcon,
-    MinimizeIcon,
-    MinusIcon,
-    XIcon,
-  } from "@lucide/svelte";
+  import { MaximizeIcon, MinimizeIcon, MinusIcon, XIcon } from "@lucide/svelte";
   import { getCurrentWindow } from "@tauri-apps/api/window";
 
   import { t } from "$lib/stores/use-i18n.svelte";
@@ -32,8 +27,7 @@
       .then((fn) => {
         if (cancelled) {
           fn();
-        }
-        else {
+        } else {
           unlisten = fn;
         }
       });

@@ -20,8 +20,8 @@ pnpm install         # install frontend dependencies
 pnpm install              # install frontend dependencies
 pnpm dev                  # start Vite dev server (port 3000)
 pnpm build                # production build (Vite SSG)
-pnpm lint                 # ESLint check (strict, replaces Prettier)
-pnpm format               # ESLint auto-fix
+pnpm lint                 # oxlint check
+pnpm format               # oxfmt
 pnpm check                # svelte-kit sync + svelte-check (type checking)
 pnpm check:watch          # same with --watch
 pnpm tauri dev             # full desktop app dev (Rust + frontend)

@@ -1,11 +1,5 @@
 <script lang="ts">
-  import {
-    CpuIcon,
-    LoaderCircleIcon,
-    RotateCcwIcon,
-    ShieldIcon,
-    XIcon,
-  } from "@lucide/svelte";
+  import { CpuIcon, LoaderCircleIcon, RotateCcwIcon, ShieldIcon, XIcon } from "@lucide/svelte";
   import { toast } from "svelte-sonner";
 
   import { CatIcon, ProtectionMenu } from "$lib/components";
@@ -22,14 +16,10 @@
 
   const { image, protection }: GlazeFormProps = $props();
 
-  const {
-    data: inferenceData,
-    isSuccess,
-  } = $derived(useInferenceCapabilities());
+  const { data: inferenceData, isSuccess } = $derived(useInferenceCapabilities());
 
   function handleProtect() {
-    if (!image.originalImage)
-      return;
+    if (!image.originalImage) return;
 
     protection.handleProtect(image.originalImage);
   }
@@ -51,23 +41,31 @@
 
 <div class="relative flex flex-col gap-6">
   <div class="relative">
-    <ProtectionMenu bind:algorithm={protection.algorithm}
-                    bind:glazeStyle={protection.glazeStyle}
-                    bind:nightshadeTarget={protection.nightshadeTarget}
-                    bind:intensity={protection.intensity}
-                    bind:outputQuality={protection.outputQuality}
-                    bind:renderQuality={protection.renderQuality}
-                    isProcessing={protection.isProcessing}
-                    progress={protection.progress}
-                    status={protection.progressStatus}
-                    progressMessage={protection.progressMessage} />
+    <ProtectionMenu
+      bind:algorithm={protection.algorithm}
+      bind:glazeStyle={protection.glazeStyle}
+      bind:nightshadeTarget={protection.nightshadeTarget}
+      bind:intensity={protection.intensity}
+      bind:outputQuality={protection.outputQuality}
+      bind:renderQuality={protection.renderQuality}
+      isProcessing={protection.isProcessing}
+      progress={protection.progress}
+      status={protection.progressStatus}
+      progressMessage={protection.progressMessage}
+    />
 
     {#if isSuccess && inferenceData}
-      <div class="absolute -top-14 -left-4 flex items-center gap-3 px-3 opacity-70 hover:opacity-100 transition-opacity cursor-help bg-card/60 backdrop-blur-md p-2 rounded-lg doodle-line border-2 border-foreground/10 shadow-sm"
-           title={t("glaze.inferenceProviders", { providers: inferenceData.providers.map(p => p.name).join(", ") })}>
+      <div
+        class="absolute -top-14 -left-4 flex items-center gap-3 px-3 opacity-70 hover:opacity-100 transition-opacity cursor-help bg-card/60 backdrop-blur-md p-2 rounded-lg doodle-line border-2 border-foreground/10 shadow-sm"
+        title={t("glaze.inferenceProviders", {
+          providers: inferenceData.providers.map((p) => p.name).join(", "),
+        })}
+      >
         <div class="relative group">
           <CpuIcon class="size-5 text-primary/70" />
-          <div class="absolute -top-10 -left-6 scale-90 opacity-40 group-hover:opacity-100 transition-opacity decorative-doodle">
+          <div
+            class="absolute -top-10 -left-6 scale-90 opacity-40 group-hover:opacity-100 transition-opacity decorative-doodle"
+          >
             <CatIcon class="size-12 text-foreground" />
           </div>
         </div>

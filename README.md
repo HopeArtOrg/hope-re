@@ -136,8 +136,8 @@ Models are tracked with Git LFS, uploaded to GitHub Releases during CI, and down
 pnpm install            # install frontend dependencies
 pnpm dev                # start Vite dev server (port 3000)
 pnpm build              # production frontend build
-pnpm lint               # run ESLint
-pnpm format             # run ESLint with auto-fix
+pnpm lint               # run oxlint
+pnpm format             # run oxfmt
 pnpm check              # type-check Svelte and TypeScript
 
 pnpm tauri dev          # full desktop app (Rust + frontend)

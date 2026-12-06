@@ -16,7 +16,7 @@ Runs on every pull request into `main`:
 1. Checkout.
 2. Node.js 24 and pnpm 11.11.0 (with cache).
 3. `pnpm install --frozen-lockfile`.
-4. `pnpm lint` (strict ESLint; it replaces Prettier and also covers JSON, YAML, and Markdown).
+4. `pnpm lint` (strict oxlint with the anti-slop, Svelte, repository, and tsgolint type-aware rules).
 
 The same check runs locally before every commit: Lefthook's pre-commit job executes `pnpm lint`.
 

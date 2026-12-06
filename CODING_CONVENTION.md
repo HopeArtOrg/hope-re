@@ -1,10 +1,10 @@
 # Hope:RE - Coding Conventions
 
-Code style standards for the TypeScript/Svelte frontend and the Rust backend. Most of these are enforced by ESLint (frontend) and rustfmt/clippy (backend); the rest are project conventions that reviews hold the line on. For architecture see [CODEBASE.md](CODEBASE.md); for setup, workflow, and releases see [CONTRIBUTE.md](CONTRIBUTE.md).
+Code style standards for the TypeScript/Svelte frontend and the Rust backend. Most of these are enforced by oxlint and oxfmt (frontend) and rustfmt/clippy (backend); the rest are project conventions that reviews hold the line on. For architecture see [CODEBASE.md](CODEBASE.md); for setup, workflow, and releases see [CONTRIBUTE.md](CONTRIBUTE.md).
 
 ## Code Style - TypeScript / Svelte
 
-### Formatting (enforced by ESLint, Prettier is disabled)
+### Formatting (enforced by oxfmt)
 
 - 2 spaces indent
 - Semicolons always
@@ -13,7 +13,7 @@ Code style standards for the TypeScript/Svelte frontend and the Rust backend. Mo
 
 ### File Naming
 
-- **kebab-case** for all `.ts`, `.svelte`, `.css` files (enforced by ESLint)
+- **kebab-case** for all `.ts`, `.svelte`, `.css` files (enforced by oxlint)
 - Rust files use **snake_case** (excluded from kebab-case rule)
 - Stores: `use-*.svelte.ts` pattern
 - Component directories: `index.svelte` as entry, `index.ts` for barrel exports

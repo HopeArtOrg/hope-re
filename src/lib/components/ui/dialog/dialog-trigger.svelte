@@ -4,6 +4,4 @@
   let { ref = $bindable(null), ...restProps }: DialogPrimitive.TriggerProps = $props();
 </script>
 
-<DialogPrimitive.Trigger bind:ref
-                         data-slot="dialog-trigger"
-                         {...restProps} />
+<DialogPrimitive.Trigger bind:ref data-slot="dialog-trigger" {...restProps} />

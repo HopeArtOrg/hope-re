@@ -60,20 +60,24 @@
   async function handleEmbed() {
     if (!embedImage.originalImage) {
       toast.error(t("watermark.embed.uploadToSign"));
+
       return;
     }
 
     if (!watermarkText) {
       toast.error(t("watermark.embed.enterText"));
+
       return;
     }
 
     if (useCustomSeed && !isValidSeed(seedValue)) {
       toast.error(t("watermark.embed.invalidSeed"));
+
       return;
     }
 
     const currentRun = ++runId;
+
     if (resetTimer) {
       clearTimeout(resetTimer);
     }
@@ -90,7 +94,7 @@
     for (const step of steps) {
       progress = step.progress;
       progressMessage = step.message;
-      await new Promise(resolve => setTimeout(resolve, step.duration));
+      await new Promise((resolve) => setTimeout(resolve, step.duration));
     }
 
     try {
@@ -98,6 +102,7 @@
       progressMessage = t("watermark.embed.stepReconstructing");
 
       const seed = useCustomSeed ? Number(seedValue.trim()) : undefined;
+
       const result = await embedMutation.mutateAsync({
         imageBase64: embedImage.originalImage,
         watermark: watermarkText,
@@ -121,15 +126,14 @@
           progressMessage = "";
         }
       }, SUCCESS_RESET_MS);
-    }
-    catch (error: any) {
+    } catch (error) {
       if (currentRun !== runId) {
         return;
       }
+
       progressStatus = "error";
       toast.error(error instanceof Error ? error.message : String(error));
-    }
-    finally {
+    } finally {
       if (currentRun === runId) {
         isProcessing = false;
       }
@@ -138,6 +142,7 @@
 
   function handleCancel() {
     runId++;
+
     if (resetTimer) {
       clearTimeout(resetTimer);
     }
@@ -207,12 +212,18 @@
   </div>
 
   <div class="flex flex-col gap-6">
-    <div class="bg-amber-50/70 border-2 border-amber-200/50 dark:bg-amber-950/10 dark:border-amber-900/30 rounded-3xl p-8 flex flex-col gap-6 shadow-xl relative overflow-hidden doodle-line">
-      <div class="absolute -right-6 -bottom-6 opacity-[0.04] -rotate-12 text-8xl font-black tracking-widest pointer-events-none select-none text-amber-900 dark:text-amber-100">
+    <div
+      class="bg-amber-50/70 border-2 border-amber-200/50 dark:bg-amber-950/10 dark:border-amber-900/30 rounded-3xl p-8 flex flex-col gap-6 shadow-xl relative overflow-hidden doodle-line"
+    >
+      <div
+        class="absolute -right-6 -bottom-6 opacity-[0.04] -rotate-12 text-8xl font-black tracking-widest pointer-events-none select-none text-amber-900 dark:text-amber-100"
+      >
         落款
       </div>
 
-      <div class="flex items-center gap-3 bg-linear-to-r from-amber-500/10 to-orange-500/10 text-amber-800 dark:text-amber-300 p-4 rounded-2xl border border-amber-200/30 dark:border-amber-900/20">
+      <div
+        class="flex items-center gap-3 bg-linear-to-r from-amber-500/10 to-orange-500/10 text-amber-800 dark:text-amber-300 p-4 rounded-2xl border border-amber-200/30 dark:border-amber-900/20"
+      >
         <StampIcon class="size-6 shrink-0" />
         <div>
           <h2 class="text-xl font-bold leading-none">{t("watermark.embed.settingsTitle")}</h2>
@@ -221,7 +232,10 @@
       </div>
 
       <div class="flex flex-col gap-2">
-        <label for="watermark-input" class="text-sm font-bold flex items-center gap-1.5 text-amber-800/80 dark:text-amber-400/80">
+        <label
+          for="watermark-input"
+          class="text-sm font-bold flex items-center gap-1.5 text-amber-800/80 dark:text-amber-400/80"
+        >
           <TypeIcon class="size-4" />
           {t("watermark.embed.signatureText")}
         </label>
@@ -239,14 +253,18 @@
         <button
           type="button"
           disabled={isProcessing}
-          onclick={() => useCustomSeed = !useCustomSeed}
+          onclick={() => (useCustomSeed = !useCustomSeed)}
           class="flex items-center justify-between w-full text-left font-bold text-sm text-amber-800/80 dark:text-amber-400/80 hover:opacity-85 transition-opacity cursor-pointer disabled:pointer-events-none"
         >
           <span class="flex items-center gap-1.5">
             <KeyIcon class="size-4" />
             {t("watermark.embed.encryptionKey")}
           </span>
-          <ChevronDownIcon class="size-5 transition-transform duration-300 {useCustomSeed ? "rotate-180 text-amber-500" : "text-muted-foreground/60"}" />
+          <ChevronDownIcon
+            class="size-5 transition-transform duration-300 {useCustomSeed
+              ? 'rotate-180 text-amber-500'
+              : 'text-muted-foreground/60'}"
+          />
         </button>
         {#if useCustomSeed}
           <div class="animate-in slide-in-from-top-2 fade-in duration-300">
@@ -262,7 +280,9 @@
         {/if}
       </div>
 
-      <div class="mt-2 p-4 bg-amber-500/5 rounded-2xl border border-amber-200/20 dark:border-amber-950/20 text-sm flex gap-3 text-amber-900/70 dark:text-amber-200/70 leading-relaxed">
+      <div
+        class="mt-2 p-4 bg-amber-500/5 rounded-2xl border border-amber-200/20 dark:border-amber-950/20 text-sm flex gap-3 text-amber-900/70 dark:text-amber-200/70 leading-relaxed"
+      >
         <InfoIcon class="size-5 shrink-0 text-amber-600/70 dark:text-amber-400/70" />
         <p>
           {t("watermark.embed.info")}
@@ -270,13 +290,22 @@
       </div>
 
       {#if progressStatus === "processing"}
-        <div class="flex flex-col gap-2 p-4 bg-amber-500/10 border-2 border-amber-500/20 rounded-xl doodle-line animate-in fade-in duration-300">
+        <div
+          class="flex flex-col gap-2 p-4 bg-amber-500/10 border-2 border-amber-500/20 rounded-xl doodle-line animate-in fade-in duration-300"
+        >
           <div class="flex items-center gap-3">
             <LoaderCircleIcon class="size-5 animate-spin text-amber-600 dark:text-amber-400" />
-            <span class="text-sm font-bold text-amber-800 dark:text-amber-300">{progressMessage}</span>
+            <span class="text-sm font-bold text-amber-800 dark:text-amber-300"
+              >{progressMessage}</span
+            >
           </div>
-          <div class="w-full bg-amber-500/10 h-3 rounded-full overflow-hidden border border-amber-200/20">
-            <div class="bg-amber-500 h-full transition-all duration-300" style="width: {progress}%"></div>
+          <div
+            class="w-full bg-amber-500/10 h-3 rounded-full overflow-hidden border border-amber-200/20"
+          >
+            <div
+              class="bg-amber-500 h-full transition-all duration-300"
+              style="width: {progress}%"
+            ></div>
           </div>
         </div>
       {/if}
@@ -312,6 +341,8 @@
   </div>
 </div>
 
-<ImageFullscreenDialog bind:open={embedImage.fullscreenOpen}
-                       imageSrc={embedResultImage}
-                       onDownload={handleDownload} />
+<ImageFullscreenDialog
+  bind:open={embedImage.fullscreenOpen}
+  imageSrc={embedResultImage}
+  onDownload={handleDownload}
+/>

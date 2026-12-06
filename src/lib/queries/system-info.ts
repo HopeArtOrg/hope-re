@@ -18,8 +18,7 @@ type SystemInfo = {
 export function useSystemInfo() {
   return createQuery(() => ({
     queryKey: ["system-info"],
-    queryFn: async () =>
-      await invoke<SystemInfo>("get_system_info"),
+    queryFn: async () => await invoke<SystemInfo>("get_system_info"),
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
     retry: 2,

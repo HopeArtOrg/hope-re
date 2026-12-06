@@ -2,7 +2,8 @@ import type { Messages } from "./en";
 
 export const vi: Messages = {
   app: {
-    metaDescription: "Bảo vệ hình ảnh của bạn khỏi việc huấn luyện AI trái phép bằng các thuật toán tiên tiến như Glaze, Nightshade và thủy vân ẩn (Blind Watermarking).",
+    metaDescription:
+      "Bảo vệ hình ảnh của bạn khỏi việc huấn luyện AI trái phép bằng các thuật toán tiên tiến như Glaze, Nightshade và thủy vân ẩn (Blind Watermarking).",
     studioBadge: "Studio v2",
     logoAlt: "Logo Hope:RE Studio",
   },
@@ -76,7 +77,8 @@ export const vi: Messages = {
     fullscreenPreview: "Xem toàn màn hình",
   },
   glaze: {
-    basicApplied: "Đã áp dụng bảo vệ cơ bản. Thêm mô hình AI trong cài đặt để có kết quả tinh tế hơn.",
+    basicApplied:
+      "Đã áp dụng bảo vệ cơ bản. Thêm mô hình AI trong cài đặt để có kết quả tinh tế hơn.",
     phew: "PHÙ!",
     headsUp: "Lưu ý!",
     dontForgetPerspective: "Đừng quên phối cảnh!",
@@ -109,7 +111,7 @@ export const vi: Messages = {
   intensity: {
     title: "Sức Bảo Vệ",
     aria: "Điều chỉnh cường độ",
-    hint: "Điều chỉnh độ đậm của \"mực\". Sức mạnh cao hơn nghĩa là bảo vệ mạnh hơn, nhưng thay đổi trên tranh cũng rõ hơn.",
+    hint: 'Điều chỉnh độ đậm của "mực". Sức mạnh cao hơn nghĩa là bảo vệ mạnh hơn, nhưng thay đổi trên tranh cũng rõ hơn.',
     lowInk: "Ít Mực",
     nice: "Vừa",
     fullInk: "ĐẦY MỰC",

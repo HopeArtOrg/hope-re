@@ -9,36 +9,45 @@ const DATA_URL_MIME_REGEX = /^data:(image\/[a-z+]+);base64,/i;
 
 function extensionForDataUrl(dataUrl: string): string {
   const mime = dataUrl.match(DATA_URL_MIME_REGEX)?.[1]?.toLowerCase();
-  if (mime === "image/jpeg")
-    return "jpg";
-  if (mime === "image/webp")
-    return "webp";
+
+  if (mime === "image/jpeg") return "jpg";
+
+  if (mime === "image/webp") return "webp";
+
   return "png";
 }
 
 export function useImage() {
   let originalImage = $state<string | null>(null);
   let fullscreenOpen = $state<boolean>(false);
+
+  function isTextResult(value: string | ArrayBuffer | null | undefined): value is string {
+    return typeof value === "string";
+  }
+
   let uploadToken = 0;
 
   async function handleUpload(files: File[]) {
     const file = files[0];
-    if (!file)
-      return;
+
+    if (!file) return;
 
     const token = ++uploadToken;
     const reader = new FileReader();
 
     reader.onload = (e) => {
-      if (token !== uploadToken)
-        return;
-      originalImage = e.target?.result as string;
+      if (token !== uploadToken) return;
+
+      const result = e.target?.result;
+
+      if (!isTextResult(result)) return;
+
+      originalImage = result;
       toast.success(t("image.loaded", { name: file.name }));
     };
 
     reader.onerror = () => {
-      if (token !== uploadToken)
-        return;
+      if (token !== uploadToken) return;
       toast.error(t("image.failedLoad"));
     };
 
@@ -46,8 +55,7 @@ export function useImage() {
   }
 
   async function handleDownload(renderedImage: string | null, algorithm: string) {
-    if (!renderedImage)
-      return;
+    if (!renderedImage) return;
 
     try {
       const extension = extensionForDataUrl(renderedImage);
@@ -55,15 +63,16 @@ export function useImage() {
       const defaultPath = `protected-${algorithm}-${timestamp}.${extension}`;
 
       const filePath = await save({
-        filters: [{
-          name: t("image.filterName"),
-          extensions: [extension],
-        }],
+        filters: [
+          {
+            name: t("image.filterName"),
+            extensions: [extension],
+          },
+        ],
         defaultPath,
       });
 
-      if (!filePath)
-        return;
+      if (!filePath) return;
 
       const response = await fetch(renderedImage);
       const arrayBuffer = await response.arrayBuffer();
@@ -71,8 +80,7 @@ export function useImage() {
 
       await writeFile(filePath, bytes);
       toast.success(t("image.saved"));
-    }
-    catch (error) {
+    } catch (error) {
       toast.error(t("image.failedSave"));
       console.error("Save error:", error);
     }

@@ -15,8 +15,7 @@ export type ModelsCheckResult = {
 export function useModelsStatus() {
   return createQuery(() => ({
     queryKey: ["models-status"],
-    queryFn: async () =>
-      await invoke<ModelsCheckResult>("check_models_status"),
+    queryFn: async () => await invoke<ModelsCheckResult>("check_models_status"),
     staleTime: 30 * 1000,
     gcTime: 60 * 1000,
     retry: 1,
@@ -25,7 +24,6 @@ export function useModelsStatus() {
 
 export function useDownloadModel() {
   return createMutation(() => ({
-    mutationFn: async (modelName: string) =>
-      await invoke<string>("download_model", { modelName }),
+    mutationFn: async (modelName: string) => await invoke<string>("download_model", { modelName }),
   }));
 }

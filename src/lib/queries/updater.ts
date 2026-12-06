@@ -13,6 +13,7 @@ export async function fetchUpdate(): Promise<Update | null> {
 
   const update = await check();
   currentUpdate = update;
+
   return update;
 }
 

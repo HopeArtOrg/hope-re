@@ -27,8 +27,7 @@ export function useUpdater() {
   const error = $derived(downloadError ?? (checkQuery.isError ? String(checkQuery.error) : null));
 
   async function checkForUpdate(manual = false) {
-    if (downloadStatus === "downloading" || downloadStatus === "installing")
-      return;
+    if (downloadStatus === "downloading" || downloadStatus === "installing") return;
 
     try {
       const result = await queryClient.fetchQuery({
@@ -39,22 +38,20 @@ export function useUpdater() {
 
       if (result) {
         dialogOpen = true;
-      }
-      else if (manual) {
+      } else if (manual) {
         toast.info(t("updater.latestVersion"));
       }
-    }
-    catch (e) {
+    } catch (e) {
       if (manual) {
         toast.error(t("updater.checkFailed"));
       }
+
       console.error("Update check failed:", e);
     }
   }
 
   async function downloadAndInstall() {
-    if (!update || downloadStatus === "downloading" || downloadStatus === "installing")
-      return;
+    if (!update || downloadStatus === "downloading" || downloadStatus === "installing") return;
 
     downloadStatus = "downloading";
     downloadProgress = 0;
@@ -70,9 +67,8 @@ export function useUpdater() {
             break;
           case "Progress":
             downloaded += event.data.chunkLength;
-            downloadProgress = contentLength > 0
-              ? Math.round((downloaded / contentLength) * 100)
-              : 0;
+            downloadProgress =
+              contentLength > 0 ? Math.round((downloaded / contentLength) * 100) : 0;
             break;
           case "Finished":
             downloadProgress = 100;
@@ -83,8 +79,7 @@ export function useUpdater() {
       downloadStatus = "installing";
       toast.success(t("updater.installedRestarting"));
       await relaunch();
-    }
-    catch (e) {
+    } catch (e) {
       downloadError = e instanceof Error ? e.message : String(e);
       downloadStatus = "error";
       toast.error(t("updater.updateFailed"));
@@ -96,10 +91,13 @@ export function useUpdater() {
     if (isActive) {
       minimized = true;
       dialogOpen = false;
+
       return;
     }
+
     dialogOpen = false;
     minimized = false;
+
     if (downloadStatus === "error") {
       downloadStatus = "idle";
       downloadError = null;
@@ -119,9 +117,8 @@ export function useUpdater() {
   function openDialog() {
     if (isUpdateAvailable) {
       dialogOpen = true;
-    }
-    else {
-      checkForUpdate(true);
+    } else {
+      void checkForUpdate(true);
     }
   }
 

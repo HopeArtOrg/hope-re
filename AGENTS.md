@@ -95,8 +95,8 @@ Frontend:
 ```bash
 pnpm install       # install dependencies
 pnpm dev           # Vite dev server on port 3000
-pnpm lint          # ESLint check
-pnpm format        # ESLint auto-fix
+pnpm lint          # oxlint check
+pnpm format        # oxfmt
 pnpm check         # svelte-kit sync + svelte-check
 pnpm tauri dev     # full desktop app development
 pnpm tauri build   # production desktop build
@@ -115,7 +115,7 @@ OpenCode commands in `.opencode/commands/`:
 | Command       | Purpose                                  |
 | ------------- | ---------------------------------------- |
 | `component`   | Create a new Svelte 5 component          |
-| `lint`        | Run ESLint and fix errors                |
+| `lint`        | Run oxlint and fix errors                |
 | `precommit`   | Full pre-commit validation pipeline      |
 | `typecheck`   | Type-check frontend and backend          |
 | `protect`     | Work with the image protection pipeline  |

@@ -1,11 +1,7 @@
 <script lang="ts">
   import type { ImageFullscreenDialogProps } from "./types";
 
-  import {
-    XIcon,
-    ZoomInIcon,
-    ZoomOutIcon,
-  } from "@lucide/svelte";
+  import { XIcon, ZoomInIcon, ZoomOutIcon } from "@lucide/svelte";
 
   import { DownloadIcon } from "$lib/components";
   import { Button } from "$lib/components/ui/button";
@@ -42,6 +38,7 @@
 
   $effect(() => {
     const src = imageSrc;
+
     if (open && src) {
       handleReset();
     }
@@ -90,67 +87,78 @@
   <Dialog.Content class="max-w-[95vw] max-h-[95vh] w-full h-full p-0" showCloseButton={false}>
     <div class="relative w-full h-full flex flex-col bg-background">
       <div class="absolute top-4 right-4 z-50">
-        <Button variant="ghost"
-                size="icon"
-                class="size-10 bg-muted hover:bg-muted/80"
-                onclick={() => open = false}>
+        <Button
+          variant="ghost"
+          size="icon"
+          class="size-10 bg-muted hover:bg-muted/80"
+          onclick={() => (open = false)}
+        >
           <XIcon class="size-5" />
         </Button>
       </div>
 
       <div class="absolute top-4 left-1/2 -translate-x-1/2 z-50">
         <div class="flex items-center gap-2 bg-muted backdrop-blur rounded-lg p-2">
-          <Button variant="ghost"
-                  size="icon"
-                  class="size-8"
-                  onclick={handleZoomOut}
-                  disabled={zoom <= 50}>
+          <Button
+            variant="ghost"
+            size="icon"
+            class="size-8"
+            onclick={handleZoomOut}
+            disabled={zoom <= 50}
+          >
             <ZoomOutIcon class="size-4" />
           </Button>
 
-          <Button variant="ghost"
-                  size="sm"
-                  class="h-8 min-w-[60px]"
-                  onclick={handleReset}>
+          <Button variant="ghost" size="sm" class="h-8 min-w-[60px]" onclick={handleReset}>
             {zoom}%
           </Button>
 
-          <Button variant="ghost"
-                  size="icon"
-                  class="size-8"
-                  onclick={handleZoomIn}
-                  disabled={zoom >= 300}>
+          <Button
+            variant="ghost"
+            size="icon"
+            class="size-8"
+            onclick={handleZoomIn}
+            disabled={zoom >= 300}
+          >
             <ZoomInIcon class="size-4" />
           </Button>
 
           <div class="w-px h-6 bg-border mx-1"></div>
 
-          <Button variant="ghost"
-                  size="icon"
-                  class="size-8 hover:bg-primary/10 hover:text-primary"
-                  onclick={onDownload}
-                  disabled={!onDownload}
-                  title={t("placeholders.saveArtwork")}>
+          <Button
+            variant="ghost"
+            size="icon"
+            class="size-8 hover:bg-primary/10 hover:text-primary"
+            onclick={onDownload}
+            disabled={!onDownload}
+            title={t("placeholders.saveArtwork")}
+          >
             <DownloadIcon class="size-4" />
           </Button>
         </div>
       </div>
 
-      <div class="flex flex-1 items-center justify-center overflow-hidden p-8"
-           onmousedown={handleMouseDown}
-           onmousemove={handleMouseMove}
-           onmouseup={handleMouseUp}
-           onmouseleave={handleMouseUp}
-           ontouchstart={handleTouchStart}
-           ontouchmove={handleTouchMove}
-           ontouchend={handleTouchEnd}
-           role="presentation">
+      <div
+        class="flex flex-1 items-center justify-center overflow-hidden p-8"
+        onmousedown={handleMouseDown}
+        onmousemove={handleMouseMove}
+        onmouseup={handleMouseUp}
+        onmouseleave={handleMouseUp}
+        ontouchstart={handleTouchStart}
+        ontouchmove={handleTouchMove}
+        ontouchend={handleTouchEnd}
+        role="presentation"
+      >
         {#if imageSrc}
-          <img src={imageSrc}
-               alt={t("placeholders.fullscreenPreview")}
-               class="max-w-full max-h-full object-contain transition-transform duration-200 select-none {isDragging ? "cursor-grabbing" : "cursor-grab"}"
-               style="transform: translate({panX}px, {panY}px) scale({zoom / 100})"
-               draggable="false" />
+          <img
+            src={imageSrc}
+            alt={t("placeholders.fullscreenPreview")}
+            class="max-w-full max-h-full object-contain transition-transform duration-200 select-none {isDragging
+              ? 'cursor-grabbing'
+              : 'cursor-grab'}"
+            style="transform: translate({panX}px, {panY}px) scale({zoom / 100})"
+            draggable="false"
+          />
         {/if}
       </div>
     </div>
