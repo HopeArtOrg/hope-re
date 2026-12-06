@@ -1,5 +1,6 @@
 use image::DynamicImage;
 use ort::session::Session;
+use rayon::prelude::*;
 use std::sync::atomic::Ordering;
 use tauri::Emitter;
 
@@ -191,29 +192,30 @@ fn construct_result_image(
     let mut result_pixels = vec![0u8; (width * height * 4) as usize];
     let original_rgba = original.to_rgba8();
 
-    for y in 0..height {
-        for x in 0..width {
-            let pixel_idx = (y as usize * width as usize) + x as usize;
-            let (rgb_idx, rgba_idx) = (pixel_idx * 3, pixel_idx * 4);
-            let orig = original_rgba.get_pixel(x, y);
+    result_pixels
+        .par_chunks_mut((width * 4) as usize)
+        .enumerate()
+        .for_each(|(y, row)| {
+            for x in 0..width {
+                let pixel_idx = (y * width as usize) + x as usize;
+                let (rgb_idx, rgba_idx) = (pixel_idx * 3, (x * 4) as usize);
+                let orig = original_rgba.get_pixel(x, y as u32);
 
-            if rgba_idx + 3 < result_pixels.len() {
-                if pixel_idx < weight_accum.len() && weight_accum[pixel_idx] > 0.0 {
-                    let w = weight_accum[pixel_idx];
-                    result_pixels[rgba_idx] = (result_accum[rgb_idx] / w).clamp(0.0, 255.0) as u8;
-                    result_pixels[rgba_idx + 1] =
-                        (result_accum[rgb_idx + 1] / w).clamp(0.0, 255.0) as u8;
-                    result_pixels[rgba_idx + 2] =
-                        (result_accum[rgb_idx + 2] / w).clamp(0.0, 255.0) as u8;
-                } else {
-                    result_pixels[rgba_idx] = orig[0];
-                    result_pixels[rgba_idx + 1] = orig[1];
-                    result_pixels[rgba_idx + 2] = orig[2];
+                if rgba_idx + 3 < row.len() {
+                    if pixel_idx < weight_accum.len() && weight_accum[pixel_idx] > 0.0 {
+                        let w = weight_accum[pixel_idx];
+                        row[rgba_idx] = (result_accum[rgb_idx] / w).clamp(0.0, 255.0) as u8;
+                        row[rgba_idx + 1] = (result_accum[rgb_idx + 1] / w).clamp(0.0, 255.0) as u8;
+                        row[rgba_idx + 2] = (result_accum[rgb_idx + 2] / w).clamp(0.0, 255.0) as u8;
+                    } else {
+                        row[rgba_idx] = orig[0];
+                        row[rgba_idx + 1] = orig[1];
+                        row[rgba_idx + 2] = orig[2];
+                    }
+                    row[rgba_idx + 3] = orig[3];
                 }
-                result_pixels[rgba_idx + 3] = orig[3];
             }
-        }
-    }
+        });
 
     image::RgbaImage::from_raw(width, height, result_pixels)
         .map(DynamicImage::ImageRgba8)

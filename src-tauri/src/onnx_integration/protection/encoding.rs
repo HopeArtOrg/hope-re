@@ -1,4 +1,5 @@
-use image::{DynamicImage, Rgba};
+use image::DynamicImage;
+use rayon::prelude::*;
 
 fn seeded_rand(seed: u32) -> f32 {
     let mut state = seed;
@@ -35,9 +36,17 @@ pub fn apply_fallback_noise(
 
         let noise_scales: [u32; 3] = [4 + (k % 6) * 2, 8 + (k % 5) * 4, 16 + (k % 4) * 8];
 
-        for y in 0..height {
-            for x in 0..width {
-                let idx = (y * width + x) as usize;
+        let (phase_x, phase_y) = seeded_rand_pair(iter_seed.wrapping_add(k));
+        let freq = (2.0 + (k % 7) as f32) * std::f32::consts::PI * 2.0;
+
+        perturbation_r
+            .par_iter_mut()
+            .zip(perturbation_g.par_iter_mut())
+            .zip(perturbation_b.par_iter_mut())
+            .enumerate()
+            .for_each(|(idx, ((dr_out, dg_out), db_out))| {
+                let x = (idx as u32) % width;
+                let y = (idx as u32) / width;
                 let mut dr = 0.0f32;
                 let mut dg = 0.0f32;
                 let mut db = 0.0f32;
@@ -56,8 +65,6 @@ pub fn apply_fallback_noise(
                     db += (seeded_rand(block_seed.wrapping_add(3)) - 0.5) * weight;
                 }
 
-                let (phase_x, phase_y) = seeded_rand_pair(iter_seed.wrapping_add(k));
-                let freq = (2.0 + (k % 7) as f32) * std::f32::consts::PI * 2.0;
                 let wave = ((x as f32 * freq / width as f32 + phase_x * std::f32::consts::TAU)
                     .sin()
                     * (y as f32 * freq / height as f32 + phase_y * std::f32::consts::TAU).cos())
@@ -67,27 +74,22 @@ pub fn apply_fallback_noise(
                 dg = (dg + wave * 0.8) * step_size;
                 db = (db + wave * 1.2) * step_size;
 
-                perturbation_r[idx] = (perturbation_r[idx] + dr).clamp(-epsilon, epsilon);
-                perturbation_g[idx] = (perturbation_g[idx] + dg).clamp(-epsilon, epsilon);
-                perturbation_b[idx] = (perturbation_b[idx] + db).clamp(-epsilon, epsilon);
-            }
-        }
+                *dr_out = (*dr_out + dr).clamp(-epsilon, epsilon);
+                *dg_out = (*dg_out + dg).clamp(-epsilon, epsilon);
+                *db_out = (*db_out + db).clamp(-epsilon, epsilon);
+            });
     }
 
-    for y in 0..height {
-        for x in 0..width {
-            let idx = (y * width + x) as usize;
-            let pixel = rgba.get_pixel_mut(x, y);
-            let Rgba([r, g, b, a]) = *pixel;
-
-            *pixel = Rgba([
-                (r as f32 + perturbation_r[idx]).clamp(0.0, 255.0) as u8,
-                (g as f32 + perturbation_g[idx]).clamp(0.0, 255.0) as u8,
-                (b as f32 + perturbation_b[idx]).clamp(0.0, 255.0) as u8,
-                a,
-            ]);
-        }
-    }
+    let pixels = rgba.as_mut();
+    pixels
+        .par_chunks_mut(4)
+        .enumerate()
+        .for_each(|(idx, pixel)| {
+            let [r, g, b] = [pixel[0], pixel[1], pixel[2]];
+            pixel[0] = (r as f32 + perturbation_r[idx]).clamp(0.0, 255.0) as u8;
+            pixel[1] = (g as f32 + perturbation_g[idx]).clamp(0.0, 255.0) as u8;
+            pixel[2] = (b as f32 + perturbation_b[idx]).clamp(0.0, 255.0) as u8;
+        });
 
     DynamicImage::ImageRgba8(rgba)
 }

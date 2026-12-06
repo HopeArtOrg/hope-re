@@ -178,20 +178,31 @@ where
     F: FnMut(&mut Session, &Array4<f32>) -> Result<f32, String> + 'static,
     G: FnOnce(&image::DynamicImage, f32, u32) -> image::DynamicImage,
 {
-    let model_result = resolve_model_path(app, model_name).and_then(|path| load_model(&path));
+    let model_result = resolve_model_path(app, model_name).and_then(|path| {
+        let mut sessions = state
+            .sessions
+            .lock()
+            .map_err(|_| "model cache is poisoned".to_string())?;
+
+        if !sessions.contains_key(model_name) {
+            sessions.insert(model_name.to_string(), load_model(&path)?);
+        }
+
+        Ok(())
+    });
 
     match model_result {
-        Ok(mut session) => {
-            log::info!("{} ONNX model loaded", label);
-            let protected = apply_model_protection(
-                img,
-                &mut session,
-                &params,
-                iterations,
-                &mut run_fn,
-                app,
-                state,
-            )?;
+        Ok(()) => {
+            log::info!("{} ONNX model ready", label);
+            let mut sessions = state
+                .sessions
+                .lock()
+                .map_err(|_| "model cache is poisoned".to_string())?;
+            let session = sessions
+                .get_mut(model_name)
+                .ok_or_else(|| format!("{} model missing from cache", label))?;
+            let protected =
+                apply_model_protection(img, session, &params, iterations, &mut run_fn, app, state)?;
             Ok((
                 protected,
                 format!("{} protection applied with ONNX model", label),
