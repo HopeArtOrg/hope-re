@@ -11,6 +11,10 @@ Codex custom agents in `.codex/agents/` mirror the roles in `.opencode/agents/`,
 
 The root agent owns orchestration and the final response. No phase is complete until its output is returned. Apply the skills named in `AGENT_DIRECTORY.md` and report commands with their actual outcomes; never claim checks that were not run.
 
+## Graphify
+
+When `graphify-out/graph.json` exists, each phase starts codebase questions with `graphify query "<question>"` before broad grep or source reads. Use `graphify path` and `graphify explain` for relationships and concepts. The architect passes this rule into every worker prompt. The developer runs `graphify update .` after code changes. The reviewer confirms graph use and freshness before reporting ready for integration. If the graph is missing, build it with `graphify .`; if it is stale, say so and rebuild before relying on it.
+
 ## Required Checks
 
 | Change area       | Checks                                                                |

@@ -59,18 +59,21 @@ No phase is complete until its output is returned. A pull request is ready only 
 | `release`    | `nix-best-practices`, `git-workflow-and-versioning`, `tauri-v2`, `github-actions`                                                                                                                                                                                                    |
 | `docs`       | `documentation-and-adrs`, `git-workflow-and-versioning`, `find-skills`, `context7`                                                                                                                                                                                                   |
 
+Every role also loads `graphify` and follows the graph-first gate in [AGENTS.md](AGENTS.md).
+
 Shared modes: `ponytail` for the smallest working solution and `caveman` for compressed output. Load them only when the user asks or the task calls for them. Use `find-skills` when a task needs a capability that no installed skill covers.
 
 ## Required Checks
 
-| Change area       | Checks                                                                |
-| ----------------- | --------------------------------------------------------------------- |
-| Behavioral change | Failing test first, then the focused test and the full suite          |
-| Documentation     | `pnpm lint`                                                           |
-| Frontend          | `pnpm lint`, `pnpm check`                                             |
-| Backend           | `cargo check`, `cargo clippy`, `pnpm lint` when the web surface moves |
-| ML                | Manual notebook smoke check and an ONNX input/output parity check     |
-| Release and build | Manual `pnpm lint`, `nix flake check`, and the pre-commit run         |
+| Change area       | Checks                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------- |
+| Codebase question | `graphify query "<question>"` before the first source read; `graphify update .` after edits |
+| Behavioral change | Failing test first, then the focused test and the full suite                                |
+| Documentation     | `pnpm lint`                                                                                 |
+| Frontend          | `pnpm lint`, `pnpm check`                                                                   |
+| Backend           | `cargo check`, `cargo clippy`, `pnpm lint` when the web surface moves                       |
+| ML                | Manual notebook smoke check and an ONNX input/output parity check                           |
+| Release and build | Manual `pnpm lint`, `nix flake check`, and the pre-commit run                               |
 
 Report commands and their actual outcomes. Never claim an unrun check passed and never weaken a gate.
 

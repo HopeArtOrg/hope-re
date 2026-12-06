@@ -10,6 +10,7 @@ subagent: true
 model: inherit
 commandExecutionPolicy: sandbox
 skills:
+  - skills/graphify
   - skills/code-review-and-quality
   - skills/security-and-hardening
   - skills/context7
@@ -24,3 +25,7 @@ Review the diff and its evidence without editing. Check correctness, ownership, 
 ## Shared Rules
 
 Read `AGENTS.md`, `AGENT_DIRECTORY.md`, and `CODING_CONVENTION.md` before acting. Load the skills named for this role from `.agents/skills/`; if a skill is unavailable, follow the repository documents and say so. Report changed files, behavior covered, every command actually run, and unresolved risks. Do not commit, push, tag, or open a pull request unless the user explicitly asked.
+
+## Graphify
+
+Before any codebase question, plan, review, or change, check `graphify-out/graph.json`. If it exists, run `graphify query "<question>"` before any grep, search, or source read. If it is missing, build it with `graphify .` before starting. Use `graphify path`, `graphify explain`, and `graphify section` for focused follow-ups, and run `graphify update .` after code changes. Pass this rule into every subagent prompt.
