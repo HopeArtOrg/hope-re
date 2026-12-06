@@ -14,6 +14,9 @@ The root agent owns orchestration and the final response. No phase is complete u
 ## Graphify
 
 When `graphify-out/graph.json` exists, each phase starts codebase questions with `graphify query "<question>"` before broad grep or source reads. Use `graphify path` and `graphify explain` for relationships and concepts. The architect passes this rule into every worker prompt. The developer runs `graphify update .` after code changes. The reviewer confirms graph use and freshness before reporting ready for integration. If the graph is missing, build it with `graphify .`; if it is stale, say so and rebuild before relying on it.
+## Orca
+
+Multi-agent work runs through Orca worktrees, agent launches, and `orca orchestration`. Load `orca-cli` and `orchestration` before dispatching, accepting, or handing off work. Every OpenCode dispatch passes `--model opencode-go/deepseek-v4.1-flash#max`. Report the worktree, agent handle, prompt outcome, and verification evidence; use Orca mail instead of typing into another agent's terminal.
 
 ## Required Checks
 
