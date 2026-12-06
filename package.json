@@ -31,7 +31,7 @@
     "tailwindcss": "^4.3.2"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^9.1.0",
+    "@antfu/eslint-config": "^10.0.0",
     "@internationalized/date": "^3.12.2",
     "@lucide/svelte": "^1.23.0",
     "@sveltejs/adapter-static": "^3.0.10",
