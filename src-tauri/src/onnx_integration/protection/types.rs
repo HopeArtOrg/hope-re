@@ -1,6 +1,8 @@
 use ndarray::Array4;
 use ort::session::Session;
+use std::collections::HashMap;
 use std::sync::atomic::AtomicBool;
+use std::sync::Mutex;
 
 pub const TILE_SIZE: u32 = 224;
 pub const TILE_OVERLAP: u32 = 32;
@@ -98,16 +100,28 @@ pub struct ProtectionProgress {
     pub percent: f64,
 }
 
-#[allow(unused)]
 pub struct ProtectionState {
     pub is_cancelled: AtomicBool,
+    pub sessions: Mutex<HashMap<String, Session>>,
 }
 
-#[allow(unused)]
 impl Default for ProtectionState {
     fn default() -> Self {
         Self {
             is_cancelled: AtomicBool::new(false),
+            sessions: Mutex::new(HashMap::new()),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn state_starts_with_an_empty_model_cache() {
+        let state = ProtectionState::default();
+
+        assert!(state.sessions.lock().expect("cache lock").is_empty());
     }
 }

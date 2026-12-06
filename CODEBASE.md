@@ -63,6 +63,13 @@ CLIP normalization is baked into the model graph.
 4. App downloads at runtime via `model_downloader.rs`
 5. Stored in `app_data_dir/models/`
 
+### Performance Paths
+
+- ONNX sessions are cached in `ProtectionState` by model name, so repeated protections reuse the loaded graph instead of reading the 350 MB model again.
+- SPSA reuses the direction, plus-tile, and minus-tile buffers across every direction and iteration.
+- Rayon parallelizes fallback noise, pixel application, and result blending across available cores.
+- The frontend is linted and formatted by oxlint/oxfmt with tsgolint type-aware rules; TypeScript 6.0.3 stays pinned because svelte-check does not support TypeScript 7 yet.
+
 ### Inference Pipeline (Rust)
 
 ```

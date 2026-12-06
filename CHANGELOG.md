@@ -4,6 +4,29 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.5.2] - 2026-12-07
+
+### Added
+
+- Add the oxlint and oxfmt toolchain with Svelte support, anti-slop rules, no-emoji enforcement, and tsgolint type-aware checks.
+- Add the Graphify graph-first integration for OpenCode, Codex, Claude Code, and Google Antigravity.
+- Add the Orca worktree and orchestration contract with the DeepSeek V4.1 Flash 1017 OpenCode model.
+- Add Vitest and Cargo test suites with split lint and test workflows.
+- Add the lean flake-parts development shell and direnv support.
+
+### Changed
+
+- Reuse ONNX sessions across protection requests instead of loading the model from disk each time.
+- Reuse SPSA direction and tile buffers instead of allocating two tiles per direction per iteration.
+- Parallelize fallback noise generation, pixel application, and result blending with Rayon.
+- Remove the checked-in VS Code settings.
+
+### Fixed
+
+- Fix the Context7 skill source and remove the remote MCP dependency.
+- Fix the Clippy findings that blocked `-D warnings`.
+- Keep TypeScript 6.0.3 because svelte-check 4.7.9 does not support TypeScript 7 yet; tsgolint still runs TypeScript 7 semantic analysis for type-aware linting.
+
 ## [2.5.1] - 2026-07-25
 
 ### Added
