@@ -1,6 +1,6 @@
 {
   "app": {
-    "metaDescription": "Glaze, Nightshade, 블라인드 워터마킹 같은 고급 알고리즘으로 허가되지 않은 AI 학습에서 이미지를 보호해요.",
+    "metaDescription": "Glaze, Nightshade, 블라인드 워터마킹 같은 고급 알고리즘으로 허가되지 않은 AI 학습으로부터 이미지를 보호해요.",
     "studioBadge": "Studio v2",
     "logoAlt": "Hope:RE 스튜디오 로고"
   },
@@ -51,7 +51,7 @@
     "settingUp": "설정하는 중",
     "downloadingModel": "{name} 모델을 다운로드하는 중",
     "verifying": "모델 파일을 검증하는 중",
-    "initializing": "다운로드를 시작하는 중",
+    "initializing": "다운로드 초기화 중",
     "overallProgress": "전체 진행률",
     "done": "완료",
     "waiting": "대기 중",
@@ -227,7 +227,7 @@
     },
     "nightshade": {
       "label": "Nightshade",
-      "description": "데이터 중독 보호"
+      "description": "데이터 포이즈닝 보호"
     }
   },
   "glazeStyles": {
@@ -292,7 +292,7 @@
       "time": "~2-5분"
     },
     "fast": {
-      "label": "빠름",
+      "label": "조금 빠르게",
       "time": "~10-25분"
     },
     "default": {
