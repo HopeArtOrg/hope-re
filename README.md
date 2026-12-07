@@ -69,7 +69,7 @@ Because the signature is embedded within the core structural singular values of 
 
 ### Frontend: SvelteKit + Svelte 5 + TypeScript + Tailwind CSS 4
 
-The user interface is built with SvelteKit 2 and Svelte 5, compiled as a static single-page application via `@sveltejs/adapter-static`. The UI component library is shadcn-svelte (built on bits-ui), styled with Tailwind CSS 4.
+The user interface is built with SvelteKit 3 and Svelte 5, compiled as a static single-page application via `@sveltejs/adapter-static`. The UI component library is shadcn-svelte (built on bits-ui), styled with Tailwind CSS 4.
 
 - **Svelte 5 Runes**: Svelte compiles components to minimal, fine-grained imperative DOM updates at build time, eliminating virtual DOM diffing. Svelte 5's runes system (`$state`, `$derived`, `$effect`, `$props`) provides reactive state management with clean scoping, reducing client bundle size and latency.
 - **SvelteKit**: Manages routing, build configurations, and path aliases (`$lib/`), compiling down to a static single-page app with SSR disabled.

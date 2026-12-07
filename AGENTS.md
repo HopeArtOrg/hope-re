@@ -4,7 +4,7 @@ AI art protection desktop app. Adversarial perturbations are applied on device t
 
 | Layer    | Stack                                                                  |
 | -------- | ---------------------------------------------------------------------- |
-| Frontend | SvelteKit 2, Svelte 5 runes, TypeScript, Tailwind CSS 4, shadcn-svelte |
+| Frontend | SvelteKit 3, Svelte 5 runes, TypeScript, Tailwind CSS 4, shadcn-svelte |
 | Backend  | Rust, Tauri v2, ONNX Runtime (`ort`)                                   |
 | ML       | JAX/Python notebooks exported to ONNX                                  |
 | Design   | Minimalistic Japanese Zen studio                                       |
