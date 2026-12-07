@@ -2,6 +2,10 @@
 
 @import "tw-animate-css";
 
+@import "@fontsource/gaegu/400.css";
+
+@import "@fontsource/gaegu/700.css";
+
 @import "@fontsource/patrick-hand";
 
 @custom-variant dark (&:is(.dark *));
@@ -76,8 +80,9 @@
 
 @theme {
   --font-patrick-hand:
-    "Patrick Hand", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Microsoft YaHei", "PingFang SC",
-    "Noto Sans CJK SC", "Noto Sans CJK JP", "Noto Sans SC", "Noto Sans JP", cursive, sans-serif;
+    "Patrick Hand", "Gaegu", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Microsoft YaHei",
+    "PingFang SC", "Noto Sans CJK SC", "Noto Sans CJK JP", "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans KR", "Noto Sans CJK KR", "Noto Sans SC", "Noto Sans JP", cursive, sans-serif;
   --font-sans: var(--font-patrick-hand);
 }
 

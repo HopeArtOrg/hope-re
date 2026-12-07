@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.5.5] - 2026-12-07
+
+### Added
+
+- Add Spanish (`es`) localization with a full translated dictionary and the native `Español` language option.
+- Add Korean (`ko`) localization with a full translated dictionary, the native `한국어` language option, and Gaegu font support with Korean system fallbacks for Hangul.
+
+### Changed
+
+- Extend the x18n JSON locale resources and locale registry to six locales, keeping every dictionary key-synced with `en.json`.
+- Document the six-locale workflow, the `src/lib/i18n/` registry and resource layout, and the Korean font fallback across the repository docs.
+
+### Thanks
+
+- Thanks to @PedroFlores199 for the Spanish localization.
+- Thanks to the Hope:RE community for reviewing the Korean localization.
+
 ## [2.5.4] - 2026-12-07
 
 ### Changed
