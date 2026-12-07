@@ -167,7 +167,7 @@
       "settingsTitle": "Ajustes de la firma",
       "settingsSubtitle": "Incrusta una firma digital oculta en la imagen",
       "signatureText": "Texto de la firma",
-      "signaturePlaceholder": "p. ej., Copyright 2026 ArtOrg",
+      "signaturePlaceholder": "p. ej., Copyright 2026 Hope Art Org",
       "encryptionKey": "Clave de cifrado segura",
       "seedPlaceholder": "Introduce una semilla numérica (p. ej., 12345)",
       "info": "Oculta una firma digital en las frecuencias de la imagen. Resiste recortes, compresión y capturas de pantalla, así que podrás demostrar que la obra es tuya aunque la copien sin permiso o la reutilicen.",

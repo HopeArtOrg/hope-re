@@ -167,7 +167,7 @@
       "settingsTitle": "서명 설정",
       "settingsSubtitle": "이미지에 숨겨진 디지털 서명을 삽입해요",
       "signatureText": "서명 텍스트",
-      "signaturePlaceholder": "예: Copyright 2026 ArtOrg",
+      "signaturePlaceholder": "예: Copyright 2026 Hope Art Org",
       "encryptionKey": "안전한 암호화 키",
       "seedPlaceholder": "숫자 시드를 입력하세요 (예: 12345)",
       "info": "이미지 주파수 속에 디지털 서명을 숨겨요. 잘라내기, 압축, 스크린샷에도 강해서 작품이 수집되거나 재사용되어도 소유권을 증명할 수 있어요.",
