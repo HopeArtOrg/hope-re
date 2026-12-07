@@ -15,7 +15,7 @@ Load this skill for Hope:RE features, fixes, reviews, or repository work. Pair i
 
 Hope:RE protects artwork from unauthorized generative AI training with on-device adversarial perturbations.
 
-- Frontend: SvelteKit 2, Svelte 5, TypeScript, Tailwind CSS 4, shadcn-svelte
+- Frontend: SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS 4, shadcn-svelte
 - Backend: Rust, Tauri v2, ONNX Runtime (`ort`)
 - ML: JAX/Python notebooks exported to ONNX
 - Design: minimalistic Japanese Zen studio

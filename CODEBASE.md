@@ -1,7 +1,7 @@
 # Hope:RE - Codebase Guide
 
 AI art protection desktop app (adversarial perturbation via ONNX models).
-Frontend: SvelteKit 2 + Svelte 5 + TypeScript + Tailwind CSS 4 + shadcn-svelte.
+Frontend: SvelteKit 3 + Svelte 5 + TypeScript + Tailwind CSS 4 + shadcn-svelte.
 Backend: Rust (Tauri v2) with ONNX Runtime ML inference.
 Design philosophy: minimalistic artistic Japanese Zen-like system design.
 
