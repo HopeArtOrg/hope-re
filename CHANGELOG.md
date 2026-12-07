@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.5.4] - 2026-12-07
+
+### Fixed
+
+- Restore the Windows release build by upgrading ort to rc.15 and using the published CPU prebuilt runtime bundle.
+- Remove the xnnpack feature that has no matching rc.15 prebuilt bundle.
+
 ## [2.5.3] - 2026-12-07
 
 ### Added
