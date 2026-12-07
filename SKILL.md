@@ -78,7 +78,7 @@ cargo clippy          # lint
 - kebab-case for `.ts`, `.svelte`, and `.css`; snake_case for Rust.
 - No comments in code and no emojis anywhere.
 - Tauri commands return `Result<T, String>` with `.map_err()`.
-- All user-facing text uses `t("dot.path")` with `en`, `vi`, `ja`, and `zh` entries.
+- All user-facing text uses `t("dot.path")` with `en`, `vi`, `ja`, `zh`, and `es` entries.
 - Conventional commits: `<type>(<scope>): <subject>`.
 
 ## Project Structure

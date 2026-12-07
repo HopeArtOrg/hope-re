@@ -63,11 +63,11 @@ Code style standards for the TypeScript/Svelte frontend and the Rust backend. Mo
 
 ### Internationalization (i18n)
 
-- Supported locales: English (`en`), Vietnamese (`vi`), Japanese (`ja`), Chinese (`zh`).
-- Locale files are JSON: `src/lib/i18n/locales/{en,vi,ja,zh}.json`. `en.json` is the
-  source of truth; `type Messages = typeof en` and the other locales are typed
-  `Messages`, so `pnpm check` fails if any locale drifts out of key-sync. Add every
-  new key to all four files.
+- Supported locales: English (`en`), Vietnamese (`vi`), Japanese (`ja`), Chinese (`zh`), Spanish (`es`).
+- Locale files are JSON: `src/lib/i18n/locales/{en,vi,ja,zh,es}.json`. `en.json` is the
+  source of truth. `src/lib/i18n/index.ts` defines `type Messages = typeof en`, the `Locale`
+  union, `dictionaries`, and the `locales` list; the other locales are typed `Messages`, so
+  `pnpm check` fails if any locale drifts out of key-sync. Add every new key to all five files.
 - `pnpm i18n:check` runs x18n over the JSON files and the `t("dot.path")` calls. It
   reports missing keys, placeholder mismatches, unused keys, and identical values.
 - Never hardcode user-facing text (template nodes, `placeholder`/`title`/`aria-label`,

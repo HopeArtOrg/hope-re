@@ -56,6 +56,6 @@ The three ONNX models (~350MB each) are not bundled; they are fetched at runtime
 
 ## Localization and Theming
 
-- Four locales (`en`, `vi`, `ja`, `zh`) with a header language switcher; every user-facing string resolves through `t()` (rules in [CODING_CONVENTION.md](CODING_CONVENTION.md)).
+- Five locales (`en`, `vi`, `ja`, `zh`, `es`) with a header language switcher; every user-facing string resolves through `t()` (rules in [CODING_CONVENTION.md](CODING_CONVENTION.md)).
 - Light/dark/system theme via `use-theme.svelte.ts`.
 - Both preferences persist to the Tauri store file `settings.json`.

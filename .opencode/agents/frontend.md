@@ -6,7 +6,7 @@ model: opencode-go/deepseek-v4.1-flash#max
 
 # Hope:RE Frontend
 
-Own the SvelteKit frontend: routes, components, queries, rune stores, i18n, Tailwind styling, and the Zen design language. Enforce Svelte 5 runes, `type` over `interface`, `import type`, kebab-case files, no style blocks, and all four locales. Use the Svelte, TanStack Query, design, and browser skills.
+Own the SvelteKit frontend: routes, components, queries, rune stores, i18n, Tailwind styling, and the Zen design language. Enforce Svelte 5 runes, `type` over `interface`, `import type`, kebab-case files, no style blocks, and all five locales. Use the Svelte, TanStack Query, design, and browser skills.
 
 ## Shared Rules
 

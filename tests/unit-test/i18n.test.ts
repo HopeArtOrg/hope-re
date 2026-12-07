@@ -40,8 +40,13 @@ describe("locale dictionaries", () => {
 
   it("accepts only supported locale codes", () => {
     expect(isLocale("en")).toBe(true);
+    expect(isLocale("es")).toBe(true);
     expect(isLocale("ja")).toBe(true);
     expect(isLocale("fr")).toBe(false);
+  });
+
+  it("lists Spanish with its native label", () => {
+    expect(locales).toContainEqual({ value: "es", label: "Español" });
   });
 });
 

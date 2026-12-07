@@ -163,7 +163,7 @@ cargo test --tests      # Rust integration tests
 - Frontend tests use Vitest with jsdom and Testing Library; category folders live under `tests/`.
 - Rust integration tests live under `src-tauri/tests/<category>-test/`.
 - oxlint and oxfmt replace ESLint and Prettier. `oxlint` runs with tsgolint type-aware rules, anti-slop rules, the repository no-emoji/no-comments rules, and the Svelte JS plugin.
-- Locale resources are JSON files under `src/lib/i18n/locales/`; x18n checks missing, unused, and broken keys.
+- Localization is split across `src/lib/i18n/index.ts` (the `Messages` type, `Locale` union, `dictionaries`, and `locales` list), `src/lib/i18n/locales/` (JSON resources for `en`, `vi`, `ja`, `zh`, and `es`), and `src/lib/stores/use-i18n.svelte.ts` (`t()`, locale detection and restore, and `SUPPORTED_LOCALES`). Spanish (`es`) is supported, every locale file must stay key-synced with `en.json`, and `pnpm i18n:check` verifies missing, unused, and broken keys.
 - CI splits into `ts-lint.yml`, `ts-test.yml`, `rust-lint.yml`, and `rust-test.yml`.
 
 ### Release Builds
