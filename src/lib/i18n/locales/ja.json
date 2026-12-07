@@ -167,7 +167,7 @@
       "settingsTitle": "署名の設定",
       "settingsSubtitle": "画像に見えないデジタル署名を埋め込みます",
       "signatureText": "署名テキスト",
-      "signaturePlaceholder": "例: Copyright 2026 ArtOrg",
+      "signaturePlaceholder": "例: Copyright 2026 Hope Art Org",
       "encryptionKey": "暗号化キー",
       "seedPlaceholder": "数値シードを入力（例: 12345）",
       "info": "画像の周波数の中にデジタル署名を隠します。切り抜き、圧縮、スクリーンショットにも強く、作品が無断で収集・再利用されても所有権を証明できます。",

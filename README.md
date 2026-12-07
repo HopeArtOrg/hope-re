@@ -110,6 +110,7 @@ Models are tracked with Git LFS, uploaded to GitHub Releases during CI, and down
 - [src/](src) -- SvelteKit frontend
   - [lib/components/](src/lib/components) -- UI components (shadcn-svelte based)
   - [lib/queries/](src/lib/queries) -- TanStack Query hooks (protection, watermark, models, system info)
+  - [lib/i18n/](src/lib/i18n) -- Locale registry and JSON dictionaries (en, vi, ja, zh, es, ko)
   - [lib/stores/](src/lib/stores) -- Svelte 5 rune composables and shared states (use-*.svelte.ts)
   - [lib/constants.ts](src/lib/constants.ts) -- Algorithm definitions, presets, UI configuration
   - [routes/](src/routes) -- SvelteKit routes (single-page, SSR disabled)
@@ -163,7 +164,7 @@ cargo test --tests      # Rust integration tests
 - Frontend tests use Vitest with jsdom and Testing Library; category folders live under `tests/`.
 - Rust integration tests live under `src-tauri/tests/<category>-test/`.
 - oxlint and oxfmt replace ESLint and Prettier. `oxlint` runs with tsgolint type-aware rules, anti-slop rules, the repository no-emoji/no-comments rules, and the Svelte JS plugin.
-- Localization is split across `src/lib/i18n/index.ts` (the `Messages` type, `Locale` union, `dictionaries`, and `locales` list), `src/lib/i18n/locales/` (JSON resources for `en`, `vi`, `ja`, `zh`, and `es`), and `src/lib/stores/use-i18n.svelte.ts` (`t()`, locale detection and restore, and `SUPPORTED_LOCALES`). Spanish (`es`) is supported, every locale file must stay key-synced with `en.json`, and `pnpm i18n:check` verifies missing, unused, and broken keys.
+- Localization is split across `src/lib/i18n/index.ts` (the `Messages` type, `Locale` union, `dictionaries`, and `locales` list), `src/lib/i18n/locales/` (JSON resources for `en`, `vi`, `ja`, `zh`, `es`, and `ko`), and `src/lib/stores/use-i18n.svelte.ts` (`t()`, locale detection and restore, and `SUPPORTED_LOCALES`). Every locale file stays key-synced with `en.json`, `pnpm i18n:check` runs x18n over the JSON files and the `t()` calls, and the `--font-patrick-hand` stack in `app.css` adds Gaegu with Korean system fallbacks so Hangul renders in the handwritten style.
 - CI splits into `ts-lint.yml`, `ts-test.yml`, `rust-lint.yml`, and `rust-test.yml`.
 
 ### Release Builds

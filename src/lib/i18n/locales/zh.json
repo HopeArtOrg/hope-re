@@ -167,7 +167,7 @@
       "settingsTitle": "署名设置",
       "settingsSubtitle": "将隐藏的数字署名嵌入图像",
       "signatureText": "署名文本",
-      "signaturePlaceholder": "例如 Copyright 2026 ArtOrg",
+      "signaturePlaceholder": "例如 Copyright 2026 Hope Art Org",
       "encryptionKey": "安全加密密钥",
       "seedPlaceholder": "输入数字种子（例如 12345）",
       "info": "此操作会将数字署名隐藏在图像的频率之中。它能抵御裁剪、压缩和截屏，即使作品被抓取或再利用，你也能证明所有权。",

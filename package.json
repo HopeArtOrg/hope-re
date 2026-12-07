@@ -1,6 +1,6 @@
 {
   "name": "hope-re",
-  "version": "2.5.4",
+  "version": "2.5.5",
   "private": true,
   "type": "module",
   "scripts": {
@@ -22,6 +22,7 @@
     "i18n:ui": "x18n ui"
   },
   "dependencies": {
+    "@fontsource/gaegu": "^5.3.0",
     "@fontsource/patrick-hand": "^5.2.8",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/svelte-query": "^6.4.7",

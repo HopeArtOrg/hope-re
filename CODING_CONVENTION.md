@@ -63,11 +63,11 @@ Code style standards for the TypeScript/Svelte frontend and the Rust backend. Mo
 
 ### Internationalization (i18n)
 
-- Supported locales: English (`en`), Vietnamese (`vi`), Japanese (`ja`), Chinese (`zh`), Spanish (`es`).
-- Locale files are JSON: `src/lib/i18n/locales/{en,vi,ja,zh,es}.json`. `en.json` is the
+- Supported locales: English (`en`), Vietnamese (`vi`), Japanese (`ja`), Chinese (`zh`), Spanish (`es`), Korean (`ko`).
+- Locale files are JSON: `src/lib/i18n/locales/{en,vi,ja,zh,es,ko}.json`. `en.json` is the
   source of truth. `src/lib/i18n/index.ts` defines `type Messages = typeof en`, the `Locale`
   union, `dictionaries`, and the `locales` list; the other locales are typed `Messages`, so
-  `pnpm check` fails if any locale drifts out of key-sync. Add every new key to all five files.
+  `pnpm check` fails if any locale drifts out of key-sync. Add every new key to all six files.
 - `pnpm i18n:check` runs x18n over the JSON files and the `t("dot.path")` calls. It
   reports missing keys, placeholder mismatches, unused keys, and identical values.
 - Never hardcode user-facing text (template nodes, `placeholder`/`title`/`aria-label`,
@@ -82,8 +82,9 @@ Code style standards for the TypeScript/Svelte frontend and the Rust backend. Mo
   `navigator.language` on first run, and switched from the header `LanguageSelect`.
 - Decorative, non-informational marks stay untranslated (brand `Hope:RE`, calligraphy
   stamps `落款`/`印章`/`証`/`未`, the `ERASE` doodle).
-- CJK glyphs are covered by system-font fallbacks appended to `--font-patrick-hand` in
-  `app.css` (Patrick Hand has no CJK coverage).
+- CJK and Hangul glyphs are covered by Gaegu and the system-font fallbacks appended to
+  `--font-patrick-hand` in `app.css` (Patrick Hand has no CJK coverage; Gaegu covers Hangul,
+  with Korean system fonts as fallback).
 
 ### Error Handling (TypeScript)
 

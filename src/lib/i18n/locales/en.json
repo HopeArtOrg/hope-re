@@ -167,7 +167,7 @@
       "settingsTitle": "Signature Settings",
       "settingsSubtitle": "Embed a hidden digital signature into the image",
       "signatureText": "Signature Text",
-      "signaturePlaceholder": "e.g. Copyright 2026 ArtOrg",
+      "signaturePlaceholder": "e.g. Copyright 2026 Hope Art Org",
       "encryptionKey": "Secure Encryption Key",
       "seedPlaceholder": "Enter numeric seed (e.g. 12345)",
       "info": "This hides a digital signature inside image frequencies. It is robust to cropping, compression, and screenshotting, allowing you to prove ownership even if your work is scraped or reused.",

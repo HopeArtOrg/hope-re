@@ -53,7 +53,7 @@ Dark mode:
 
 ### Typography
 
-Patrick Hand for the handwritten artistic feel, tight heading spacing, and generous line height. All styling uses Tailwind utilities; no `<style>` blocks.
+Patrick Hand for the handwritten artistic feel, with Gaegu for Hangul, tight heading spacing, and generous line height. All styling uses Tailwind utilities; no `<style>` blocks.
 
 ## Key Commands
 
@@ -78,7 +78,7 @@ cargo clippy          # lint
 - kebab-case for `.ts`, `.svelte`, and `.css`; snake_case for Rust.
 - No comments in code and no emojis anywhere.
 - Tauri commands return `Result<T, String>` with `.map_err()`.
-- All user-facing text uses `t("dot.path")` with `en`, `vi`, `ja`, `zh`, and `es` entries.
+- All user-facing text uses `t("dot.path")` with `en`, `vi`, `ja`, `zh`, `es`, and `ko` entries.
 - Conventional commits: `<type>(<scope>): <subject>`.
 
 ## Project Structure
