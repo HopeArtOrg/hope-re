@@ -1,5 +1,5 @@
 use crate::system_info::get_platform_info;
-#[cfg(any(target_os = "windows", target_os = "linux"))]
+#[cfg(all(any(target_os = "windows", target_os = "linux"), feature = "cuda"))]
 use crate::system_info::has_nvidia_gpu;
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -15,32 +15,24 @@ pub struct InferenceCapabilities {
 
 #[cfg(target_os = "windows")]
 pub(super) fn build_execution_providers() -> Vec<ort::ep::ExecutionProviderDispatch> {
-    use ort::ep::{ExecutionProvider, CUDA};
-
     let mut eps: Vec<ort::ep::ExecutionProviderDispatch> = Vec::new();
 
-    if has_nvidia_gpu() && CUDA::default().is_available().unwrap_or(false) {
-        eps.push(CUDA::default().build());
+    #[cfg(feature = "cuda")]
+    if has_nvidia_gpu() && ort::ep::CUDA::is_available().unwrap_or(false) {
+        eps.push(ort::ep::CUDA::default().build());
     }
-
-    // DirectML remains disabled because it causes STATUS_ACCESS_VIOLATION with jax2onnx-exported models.
-    // Even with all graph optimizations disabled and sequential execution enforced, the runtime
-    // segfaults during inference due to unsupported ops in the DirectML provider.
-    // if DirectML::default().is_available().unwrap_or(false) {
-    //     eps.push(DirectML::default().build());
-    // }
 
     eps
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 pub(super) fn build_execution_providers() -> Vec<ort::ep::ExecutionProviderDispatch> {
-    use ort::ep::{CoreML, ExecutionProvider};
+    use ort::ep::ExecutionProvider;
 
     let mut eps: Vec<ort::ep::ExecutionProviderDispatch> = Vec::new();
 
-    if CoreML::default().is_available().unwrap_or(false) {
-        let coreml = CoreML::default()
+    if ort::ep::CoreML::is_available().unwrap_or(false) {
+        let coreml = ort::ep::CoreML::default()
             .with_subgraphs(true)
             .with_compute_units(ort::ep::coreml::ComputeUnits::CPUAndNeuralEngine);
         eps.push(coreml.build());
@@ -49,49 +41,14 @@ pub(super) fn build_execution_providers() -> Vec<ort::ep::ExecutionProviderDispa
     eps
 }
 
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
+#[allow(unused_mut)]
 pub(super) fn build_execution_providers() -> Vec<ort::ep::ExecutionProviderDispatch> {
-    use ort::ep::{CoreML, ExecutionProvider};
-
     let mut eps: Vec<ort::ep::ExecutionProviderDispatch> = Vec::new();
 
-    if CoreML::default().is_available().unwrap_or(false) {
-        let coreml = CoreML::default()
-            .with_subgraphs(true)
-            .with_compute_units(ort::ep::coreml::ComputeUnits::CPUAndNeuralEngine);
-        eps.push(coreml.build());
-    }
-
-    eps
-}
-
-#[cfg(all(
-    target_os = "linux",
-    any(target_arch = "x86_64", target_arch = "aarch64")
-))]
-pub(super) fn build_execution_providers() -> Vec<ort::ep::ExecutionProviderDispatch> {
-    use ort::ep::{ExecutionProvider, CUDA, XNNPACK};
-
-    let mut eps: Vec<ort::ep::ExecutionProviderDispatch> = Vec::new();
-
-    if has_nvidia_gpu() && CUDA::default().is_available().unwrap_or(false) {
-        eps.push(CUDA::default().build());
-    }
-    if XNNPACK::default().is_available().unwrap_or(false) {
-        eps.push(XNNPACK::default().build());
-    }
-
-    eps
-}
-
-#[cfg(target_os = "android")]
-pub(super) fn build_execution_providers() -> Vec<ort::ep::ExecutionProviderDispatch> {
-    use ort::ep::{ExecutionProvider, XNNPACK};
-
-    let mut eps: Vec<ort::ep::ExecutionProviderDispatch> = Vec::new();
-
-    if XNNPACK::default().is_available().unwrap_or(false) {
-        eps.push(XNNPACK::default().build());
+    #[cfg(all(feature = "cuda", target_os = "linux"))]
+    if has_nvidia_gpu() && ort::ep::CUDA::is_available().unwrap_or(false) {
+        eps.push(ort::ep::CUDA::default().build());
     }
 
     eps
@@ -108,70 +65,47 @@ pub(super) fn build_execution_providers() -> Vec<ort::ep::ExecutionProviderDispa
     Vec::new()
 }
 
+#[allow(unused_mut)]
 fn get_inference_capabilities_internal() -> InferenceCapabilities {
     let platform_info = get_platform_info();
     let platform = format!("{} {}", platform_info.os, platform_info.arch);
-    let mut providers = Vec::new();
+    let mut providers = vec![ExecutionProviderInfo {
+        name: "CPU".to_string(),
+    }];
 
-    #[cfg(target_os = "windows")]
-    {
-        use ort::ep::{DirectML, ExecutionProvider, CUDA};
-
-        if has_nvidia_gpu() && CUDA::default().is_available().unwrap_or(false) {
-            providers.push(ExecutionProviderInfo {
+    #[cfg(all(target_os = "windows", feature = "cuda"))]
+    if has_nvidia_gpu() && ort::ep::CUDA::is_available().unwrap_or(false) {
+        providers.insert(
+            0,
+            ExecutionProviderInfo {
                 name: "CUDA".to_string(),
-            });
-        }
-
-        if DirectML::default().is_available().unwrap_or(false) {
-            providers.push(ExecutionProviderInfo {
-                name: "DirectML".to_string(),
-            });
-        }
+            },
+        );
     }
 
     #[cfg(any(target_os = "macos", target_os = "ios"))]
     {
-        use ort::ep::{CoreML, ExecutionProvider};
+        use ort::ep::ExecutionProvider;
 
-        if CoreML::default().is_available().unwrap_or(false) {
-            providers.push(ExecutionProviderInfo {
-                name: "CoreML".to_string(),
-            });
+        if ort::ep::CoreML::is_available().unwrap_or(false) {
+            providers.insert(
+                0,
+                ExecutionProviderInfo {
+                    name: "CoreML".to_string(),
+                },
+            );
         }
     }
 
-    #[cfg(target_os = "linux")]
-    {
-        use ort::ep::{ExecutionProvider, CUDA, XNNPACK};
-
-        if has_nvidia_gpu() && CUDA::default().is_available().unwrap_or(false) {
-            providers.push(ExecutionProviderInfo {
+    #[cfg(all(target_os = "linux", feature = "cuda"))]
+    if has_nvidia_gpu() && ort::ep::CUDA::is_available().unwrap_or(false) {
+        providers.insert(
+            0,
+            ExecutionProviderInfo {
                 name: "CUDA".to_string(),
-            });
-        }
-
-        if XNNPACK::default().is_available().unwrap_or(false) {
-            providers.push(ExecutionProviderInfo {
-                name: "XNNPACK".to_string(),
-            });
-        }
+            },
+        );
     }
-
-    #[cfg(target_os = "android")]
-    {
-        use ort::ep::{ExecutionProvider, XNNPACK};
-
-        if XNNPACK::default().is_available().unwrap_or(false) {
-            providers.push(ExecutionProviderInfo {
-                name: "XNNPACK".to_string(),
-            });
-        }
-    }
-
-    providers.push(ExecutionProviderInfo {
-        name: "CPU".to_string(),
-    });
 
     InferenceCapabilities {
         providers,

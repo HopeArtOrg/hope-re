@@ -35,10 +35,6 @@ updates:
     commit-message:
       prefix: chore(deps)
       include: scope
-    ignore:
-      - dependency-name: "ort"
-        versions:
-          - "> 2.0.0-rc.12"
     groups:
       backend-minor-patch:
         patterns:

@@ -1,6 +1,8 @@
 use std::path::PathBuf;
 
+use ort::environment::Environment;
 use ort::session::Session;
+use std::sync::OnceLock;
 
 use crate::onnx_integration::capabilities::build_execution_providers;
 use crate::onnx_integration::model_downloader::resolve_downloaded_model;
@@ -31,7 +33,7 @@ pub fn load_model(model_path: &std::path::Path) -> Result<Session, String> {
 
     let eps = build_execution_providers();
 
-    let builder = Session::builder()
+    let builder = Session::builder(environment()?)
         .map_err(|e| format!("Failed to create session builder: {}", e))?
         .with_optimization_level(ort::session::builder::GraphOptimizationLevel::Level3)
         .map_err(|e| format!("Failed to set optimization level: {}", e))?;
@@ -48,6 +50,24 @@ pub fn load_model(model_path: &std::path::Path) -> Result<Session, String> {
     builder
         .commit_from_memory(&model_bytes)
         .map_err(|e| format!("Failed to load model from {:?}: {}", model_path, e))
+}
+
+fn environment() -> Result<&'static Environment, String> {
+    static ENVIRONMENT: OnceLock<Environment> = OnceLock::new();
+
+    if let Some(environment) = ENVIRONMENT.get() {
+        return Ok(environment);
+    }
+
+    let environment = ort::init()
+        .with_name("hope-re")
+        .build()
+        .map_err(|e| format!("Failed to initialize ONNX Runtime: {}", e))?;
+    let _ = ENVIRONMENT.set(environment);
+
+    ENVIRONMENT
+        .get()
+        .ok_or_else(|| "ONNX Runtime environment is unavailable".to_string())
 }
 
 pub fn resolve_model_path(app: &tauri::AppHandle, model_filename: &str) -> Result<PathBuf, String> {
