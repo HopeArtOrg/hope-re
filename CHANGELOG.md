@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [2.5.4] - 2026-12-07
 
+### Changed
+
+- Update SvelteKit to 3 and adapter-static to 4; project configuration now lives in the `sveltekit(...)` Vite plugin, `$lib` is declared explicitly, and `$app/environment` moved to `$app/env`.
+- Update the Windows crate to 0.101 and verify the DXGI/COM GPU detection against the Windows target.
+- Expand the README with the SvelteKit 3, Nix/direnv, oxlint/oxfmt, Vitest, x18n, and split CI workflow setup.
+
 ### Fixed
 
 - Restore the Windows release build by upgrading ort to rc.15 and using the published CPU prebuilt runtime bundle.
