@@ -54,9 +54,9 @@ The agent test-first gate applies: write the failing test before implementing a 
 
 ## Pre-commit Hooks
 
-Lefthook runs the `pre-commit` job from `.lefthook.yml`, which executes `pnpm lint`.
-Install the hooks with `pnpm install` (the `prepare` script runs `lefthook install`).
-Always run `pnpm lint` before committing.
+Lefthook runs the `pre-commit` job from `.lefthook.yml`, which executes `pnpm lint` and `pnpm test`.
+Install the hooks with `pnpm install` (the `prepare` script runs `lefthook install --reset-hooks-path`).
+Always run `pnpm lint` and `pnpm test` before committing.
 
 ## Commit Convention
 

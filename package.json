@@ -10,7 +10,7 @@
     "lint": "svelte-kit sync && oxlint -c .oxlintrc.json --type-aware",
     "format": "oxfmt -c .oxfmtrc.json",
     "preview": "vite preview",
-    "prepare": "lefthook install",
+    "prepare": "lefthook install --reset-hooks-path",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "lint:fix": "svelte-kit sync && oxlint -c .oxlintrc.json --type-aware --fix",
