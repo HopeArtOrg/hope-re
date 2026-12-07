@@ -18,7 +18,7 @@ Runs on every pull request into `main`:
 3. `pnpm install --frozen-lockfile`.
 4. `pnpm lint` (strict oxlint with the anti-slop, Svelte, repository, and tsgolint type-aware rules).
 
-The same check runs locally before every commit: Lefthook's pre-commit job executes `pnpm lint`.
+The same checks run locally before every commit: Lefthook's pre-commit hook executes `pnpm lint` and `pnpm test`.
 
 ## Split Workflows
 

@@ -1,5 +1,7 @@
 pre-commit:
   parallel: true
   jobs:
-    - name: eslint
+    - name: oxlint
       run: pnpm lint
+    - name: test
+      run: pnpm test
