@@ -14,6 +14,7 @@ pub struct InferenceCapabilities {
 }
 
 #[cfg(target_os = "windows")]
+#[allow(unused_mut)]
 pub(super) fn build_execution_providers() -> Vec<ort::ep::ExecutionProviderDispatch> {
     let mut eps: Vec<ort::ep::ExecutionProviderDispatch> = Vec::new();
 
