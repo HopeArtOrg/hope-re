@@ -17,22 +17,20 @@ type ModelProgress = {
   totalBytes: number;
 };
 
-const MODEL_NAMES = [
-  "noise_algorithm.onnx",
-  "glaze_algorithm.onnx",
-  "nightshade_algorithm.onnx",
-];
+const MODEL_NAMES = ["noise_algorithm.onnx", "glaze_algorithm.onnx", "nightshade_algorithm.onnx"];
 
 let isDownloading = $state<boolean>(false);
 let currentModelIndex = $state<number>(0);
+
 let modelProgress = $state<ModelProgress[]>(
-  MODEL_NAMES.map(name => ({
+  MODEL_NAMES.map((name) => ({
     name,
     percent: 0,
     downloadedBytes: 0,
     totalBytes: 0,
   })),
 );
+
 let error = $state<string | null>(null);
 let minimized = $state<boolean>(false);
 
@@ -67,18 +65,16 @@ export function useModelDownload() {
   }
 
   async function startDownload() {
-    if (isDownloading)
-      return;
+    if (isDownloading) return;
 
     isDownloading = true;
     error = null;
     currentModelIndex = 0;
 
     const statusData = statusQuery.data;
+
     const modelsToDownload = statusData
-      ? MODEL_NAMES.filter(
-        (_, i) => !statusData.models[i]?.exists,
-      )
+      ? MODEL_NAMES.filter((_, i) => !statusData.models[i]?.exists)
       : MODEL_NAMES;
 
     modelProgress = MODEL_NAMES.map((name, i) => ({
@@ -91,20 +87,18 @@ export function useModelDownload() {
     let unlisten: (() => void) | undefined;
 
     try {
-      unlisten = await listen<DownloadProgress>(
-        "model-download-progress",
-        (event) => {
-          const idx = MODEL_NAMES.indexOf(event.payload.model_name);
-          if (idx >= 0) {
-            modelProgress[idx] = {
-              name: event.payload.model_name,
-              percent: event.payload.progress_percent,
-              downloadedBytes: event.payload.downloaded_bytes,
-              totalBytes: event.payload.total_bytes,
-            };
-          }
-        },
-      );
+      unlisten = await listen<DownloadProgress>("model-download-progress", (event) => {
+        const idx = MODEL_NAMES.indexOf(event.payload.model_name);
+
+        if (idx >= 0) {
+          modelProgress[idx] = {
+            name: event.payload.model_name,
+            percent: event.payload.progress_percent,
+            downloadedBytes: event.payload.downloaded_bytes,
+            totalBytes: event.payload.total_bytes,
+          };
+        }
+      });
 
       for (let i = 0; i < modelsToDownload.length; i++) {
         const modelName = modelsToDownload[i];
@@ -113,6 +107,7 @@ export function useModelDownload() {
         await downloadMutation.mutateAsync(modelName);
 
         const idx = MODEL_NAMES.indexOf(modelName);
+
         if (idx >= 0) {
           modelProgress[idx] = {
             ...modelProgress[idx],
@@ -122,11 +117,9 @@ export function useModelDownload() {
       }
 
       await queryClient.invalidateQueries({ queryKey: ["models-status"] });
-    }
-    catch (e) {
+    } catch (e) {
       error = e instanceof Error ? e.message : String(e);
-    }
-    finally {
+    } finally {
       unlisten?.();
       isDownloading = false;
     }

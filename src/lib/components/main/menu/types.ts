@@ -1,4 +1,3 @@
-// Protection Progress types
 export type ProtectionProgressProps = {
   isProcessing?: boolean;
   progress?: number;
@@ -6,18 +5,24 @@ export type ProtectionProgressProps = {
   message?: string;
 };
 
-// Protection Menu types
 export type ProtectionMenuProps = Omit<ProtectionProgressProps, "message"> & {
   algorithm?: "noise" | "glaze" | "nightshade";
   glazeStyle?: "abstract" | "impressionist" | "cubist" | "sketch" | "watercolor";
-  nightshadeTarget?: "dog" | "cat" | "car" | "landscape" | "person" | "building" | "food" | "abstract";
+  nightshadeTarget?:
+    | "dog"
+    | "cat"
+    | "car"
+    | "landscape"
+    | "person"
+    | "building"
+    | "food"
+    | "abstract";
   intensity?: number[];
   outputQuality?: number[];
   renderQuality?: number[];
   progressMessage: ProtectionProgressProps["message"];
 };
 
-// Adjustments / Setting Components types
 export type AlgorithmSelectProps = {
   value?: ProtectionMenuProps["algorithm"];
 };

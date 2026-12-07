@@ -46,10 +46,10 @@ impl Xoshiro128 {
     }
 }
 
-fn generate_spsa_direction(num_elements: usize, rng: &mut Xoshiro128) -> Vec<f32> {
-    (0..num_elements)
-        .map(|_| if rng.next_bool() { 1.0 } else { -1.0 })
-        .collect()
+fn fill_spsa_direction(direction: &mut [f32], rng: &mut Xoshiro128) {
+    for value in direction {
+        *value = if rng.next_bool() { 1.0 } else { -1.0 };
+    }
 }
 
 fn expand_edge_weights(edge_weights: &[f32], num_elements: usize) -> Vec<f32> {
@@ -67,6 +67,7 @@ fn expand_edge_weights(edge_weights: &[f32], num_elements: usize) -> Vec<f32> {
 
 const MOMENTUM_BETA: f32 = 0.85;
 
+#[allow(clippy::too_many_arguments)]
 pub fn spsa_pgd_on_tile(
     session: &mut Session,
     base_tile: &Array4<f32>,
@@ -89,6 +90,10 @@ pub fn spsa_pgd_on_tile(
 
     let edge_flat = expand_edge_weights(edge_weights, num_elements);
     let base_flat: Vec<f32> = base_tile.iter().copied().collect();
+    let tile_shape = (shape[0], shape[1], shape[2], shape[3]);
+    let mut direction = vec![0.0f32; num_elements];
+    let mut plus_array = Array4::zeros(tile_shape);
+    let mut minus_array = Array4::zeros(tile_shape);
 
     let mut rng = Xoshiro128::new(get_nanos_seed());
 
@@ -107,27 +112,35 @@ pub fn spsa_pgd_on_tile(
                     return Err("Protection cancelled".to_string());
                 }
 
-                let direction = generate_spsa_direction(num_elements, &mut rng);
+                fill_spsa_direction(&mut direction, &mut rng);
 
-                let plus_data: Vec<f32> = base_flat
-                    .iter()
-                    .zip(perturbation.iter())
+                let plus_slice = plus_array
+                    .as_slice_mut()
+                    .ok_or_else(|| "plus tile is not contiguous".to_string())?;
+                for ((dst, (&b, &p)), &d) in plus_slice
+                    .iter_mut()
+                    .zip(base_flat.iter().zip(perturbation.iter()))
                     .zip(direction.iter())
-                    .map(|((b, p), d)| (b + p + ck * d).clamp(0.0, 1.0))
-                    .collect();
+                {
+                    *dst = (b + p + ck * d).clamp(0.0, 1.0);
+                }
 
-                let minus_data: Vec<f32> = base_flat
-                    .iter()
-                    .zip(perturbation.iter())
+                let minus_slice = minus_array
+                    .as_slice_mut()
+                    .ok_or_else(|| "minus tile is not contiguous".to_string())?;
+                for ((dst, (&b, &p)), &d) in minus_slice
+                    .iter_mut()
+                    .zip(base_flat.iter().zip(perturbation.iter()))
                     .zip(direction.iter())
-                    .map(|((b, p), d)| (b + p - ck * d).clamp(0.0, 1.0))
-                    .collect();
+                {
+                    *dst = (b + p - ck * d).clamp(0.0, 1.0);
+                }
 
                 let p_loss_diff = if perceptual_weight > 0.0 {
                     calculate_perceptual_diff(
                         &base_flat,
-                        &plus_data,
-                        &minus_data,
+                        plus_slice,
+                        minus_slice,
                         &edge_flat,
                         perceptual_weight,
                     )
@@ -135,15 +148,8 @@ pub fn spsa_pgd_on_tile(
                     0.0
                 };
 
-                let tile_shape = (shape[0], shape[1], shape[2], shape[3]);
-                let loss_plus = run_model(
-                    session,
-                    &Array::from_shape_vec(tile_shape, plus_data).map_err(|e| e.to_string())?,
-                )?;
-                let loss_minus = run_model(
-                    session,
-                    &Array::from_shape_vec(tile_shape, minus_data).map_err(|e| e.to_string())?,
-                )?;
+                let loss_plus = run_model(session, &plus_array)?;
+                let loss_minus = run_model(session, &minus_array)?;
 
                 let diff_over_2ck = (loss_plus - loss_minus + p_loss_diff) / (2.0 * ck);
                 acc.iter_mut().zip(direction.iter()).for_each(|(a, d)| {
@@ -261,4 +267,32 @@ fn get_nanos_seed() -> u64 {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
         .as_nanos() as u64
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fill_spsa_direction_uses_unit_steps() {
+        let mut direction = vec![0.0f32; 1024];
+        let mut rng = Xoshiro128::new(7);
+
+        fill_spsa_direction(&mut direction, &mut rng);
+
+        assert!(direction
+            .iter()
+            .all(|value| *value == 1.0 || *value == -1.0));
+    }
+
+    #[test]
+    fn fill_spsa_direction_is_deterministic() {
+        let mut first = vec![0.0f32; 256];
+        let mut second = vec![0.0f32; 256];
+
+        fill_spsa_direction(&mut first, &mut Xoshiro128::new(11));
+        fill_spsa_direction(&mut second, &mut Xoshiro128::new(11));
+
+        assert_eq!(first, second);
+    }
 }

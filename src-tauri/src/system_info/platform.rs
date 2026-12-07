@@ -12,7 +12,7 @@ pub fn get_platform_info() -> PlatformInfo {
     PlatformInfo {
         os: format_os_info(),
         arch: get_arch(),
-        hostname: System::host_name().unwrap_or_else(|| "Unknown".to_string()),
+        hostname: System::host_name().unwrap_or_else(|_| "Unknown".to_string()),
     }
 }
 

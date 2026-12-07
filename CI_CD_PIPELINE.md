@@ -16,9 +16,18 @@ Runs on every pull request into `main`:
 1. Checkout.
 2. Node.js 24 and pnpm 11.11.0 (with cache).
 3. `pnpm install --frozen-lockfile`.
-4. `pnpm lint` (strict ESLint; it replaces Prettier and also covers JSON, YAML, and Markdown).
+4. `pnpm lint` (strict oxlint with the anti-slop, Svelte, repository, and tsgolint type-aware rules).
 
-The same check runs locally before every commit: Husky's pre-commit hook executes `lint-staged`, which runs `pnpm lint` on staged files.
+The same check runs locally before every commit: Lefthook's pre-commit job executes `pnpm lint`.
+
+## Split Workflows
+
+| Workflow        | Scope                                 | Commands                                                               |
+| --------------- | ------------------------------------- | ---------------------------------------------------------------------- |
+| `ts-lint.yml`   | TypeScript, Svelte, config, and tests | `pnpm lint`, `pnpm format:check`                                       |
+| `ts-test.yml`   | Frontend behavior                     | `pnpm check`, `pnpm test:coverage`, coverage artifact                  |
+| `rust-lint.yml` | Rust sources and tests                | `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings` |
+| `rust-test.yml` | Rust behavior                         | `cargo test --tests`                                                   |
 
 ## Release Pipeline (`publish.yml`)
 

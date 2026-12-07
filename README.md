@@ -69,10 +69,10 @@ Because the signature is embedded within the core structural singular values of 
 
 ### Frontend: SvelteKit + Svelte 5 + TypeScript + Tailwind CSS 4
 
-The user interface is built with SvelteKit 2 and Svelte 5, compiled as a static single-page application via `@sveltejs/adapter-static`. The UI component library is shadcn-svelte (built on bits-ui), styled with Tailwind CSS 4.
+The user interface is built with SvelteKit 3 and Svelte 5, compiled as a static single-page application via `@sveltejs/adapter-static`. The UI component library is shadcn-svelte (built on bits-ui), styled with Tailwind CSS 4.
 
 - **Svelte 5 Runes**: Svelte compiles components to minimal, fine-grained imperative DOM updates at build time, eliminating virtual DOM diffing. Svelte 5's runes system (`$state`, `$derived`, `$effect`, `$props`) provides reactive state management with clean scoping, reducing client bundle size and latency.
-- **SvelteKit**: Manages routing, build configurations, and path aliases (`$lib/`), compiling down to a static single-page app with SSR disabled.
+- **SvelteKit 3**: Manages routing and compiles a static single-page app with SSR disabled. Configuration lives in the `sveltekit(...)` Vite plugin; `svelte.config.js` is no longer used. The `$lib/` alias is declared explicitly in Vite and TypeScript.
 - **Tailwind CSS 4**: Utilizes a fast Rust-based compiler (Oxide) and native CSS cascade layers, keeping styling co-located in markups.
 - **TypeScript**: Ensures type safety across frontend and backend boundaries. Response shapes from Tauri Rust commands are typed at the invocation call sites.
 
@@ -84,11 +84,11 @@ The backend is written in Rust and packaged as a native desktop application usin
 
 - **Rust**: Provides the raw execution speed required for thousands of ONNX inference calls per protection session. Zero-cost abstractions and memory safety guarantees ensure stable numerical operations without GC pauses.
 - **Tauri v2**: Uses the operating system's native webview to produce small bundle sizes (5-15 MB vs Electron's 150+ MB). The `#[tauri::command]` macro provides a serialization boundary for IPC calls.
-- **ONNX Runtime**: Enables platform-specific execution providers for hardware acceleration:
-  - Windows: CUDA, DirectML, CPU
+- **ONNX Runtime**: Uses the CPU runtime by default so every release platform has a published prebuilt bundle.
+  - Windows: CPU; optional CUDA Cargo feature for local builds
   - macOS / iOS: CoreML, CPU
-  - Linux: CUDA, XNNPACK, CPU
-  - Android (ARM64): XNNPACK, CPU
+  - Linux: CPU; optional CUDA Cargo feature for local builds
+  - Android (ARM64): CPU
 
 ### ML Pipeline: JAX + Google Colab
 
@@ -126,9 +126,12 @@ Models are tracked with Git LFS, uploaded to GitHub Releases during CI, and down
 
 ### Prerequisites
 
+- [Nix](https://nixos.org/) with flakes enabled and [direnv](https://direnv.net/), or the platform toolchains below
 - [Node.js](https://nodejs.org/) 24+ with [pnpm](https://pnpm.io/) 11+
 - [Rust](https://www.rust-lang.org/tools/install) 1.93+
 - Platform-specific Tauri dependencies ([Windows](https://v2.tauri.app/start/prerequisites/#windows), [macOS](https://v2.tauri.app/start/prerequisites/#macos), [Linux](https://v2.tauri.app/start/prerequisites/#linux))
+
+With Nix installed, `direnv allow` loads the flake development shell and provides the pinned Node, pnpm, Rust, Tauri, and Lefthook toolchain.
 
 ### Commands
 
@@ -136,9 +139,11 @@ Models are tracked with Git LFS, uploaded to GitHub Releases during CI, and down
 pnpm install            # install frontend dependencies
 pnpm dev                # start Vite dev server (port 3000)
 pnpm build              # production frontend build
-pnpm lint               # run ESLint
-pnpm format             # run ESLint with auto-fix
+pnpm lint               # run oxlint
+pnpm format             # run oxfmt
 pnpm check              # type-check Svelte and TypeScript
+pnpm test               # Vitest unit and component tests
+pnpm i18n:check         # x18n key, placeholder, and usage check
 
 pnpm tauri dev          # full desktop app (Rust + frontend)
 pnpm tauri build        # production desktop build
@@ -150,11 +155,20 @@ Rust-specific commands (run from `src-tauri/`):
 cargo check             # type-check Rust backend
 cargo clippy            # lint Rust code
 cargo fmt               # format Rust code
+cargo test --tests      # Rust integration tests
 ```
+
+### Testing and Quality
+
+- Frontend tests use Vitest with jsdom and Testing Library; category folders live under `tests/`.
+- Rust integration tests live under `src-tauri/tests/<category>-test/`.
+- oxlint and oxfmt replace ESLint and Prettier. `oxlint` runs with tsgolint type-aware rules, anti-slop rules, the repository no-emoji/no-comments rules, and the Svelte JS plugin.
+- Localization is split across `src/lib/i18n/index.ts` (the `Messages` type, `Locale` union, `dictionaries`, and `locales` list), `src/lib/i18n/locales/` (JSON resources for `en`, `vi`, `ja`, `zh`, and `es`), and `src/lib/stores/use-i18n.svelte.ts` (`t()`, locale detection and restore, and `SUPPORTED_LOCALES`). Spanish (`es`) is supported, every locale file must stay key-synced with `en.json`, and `pnpm i18n:check` verifies missing, unused, and broken keys.
+- CI splits into `ts-lint.yml`, `ts-test.yml`, `rust-lint.yml`, and `rust-test.yml`.
 
 ### Release Builds
 
-The CI pipeline (`publish.yml`) builds signed desktop installers on every push to `main`:
+The tag-driven CI pipeline (`publish.yml`) builds signed desktop installers for every `v*` version tag:
 
 | Platform      | Target                      | Installer             |
 | ------------- | --------------------------- | --------------------- |
@@ -164,6 +178,10 @@ The CI pipeline (`publish.yml`) builds signed desktop installers on every push t
 | Linux (arm64) | `aarch64-unknown-linux-gnu` | `.deb`, `.AppImage`   |
 
 ONNX models are uploaded to GitHub Releases alongside the installers. The built-in auto-updater checks for new versions on launch and supports in-app download and install.
+
+## Contributing and Agent Docs
+
+See [CONTRIBUTE.md](CONTRIBUTE.md) for setup, development, and release workflow. The agent roster and ownership map is in [AGENT_DIRECTORY.md](AGENT_DIRECTORY.md), and the shared skill catalog is in [SKILL.md](SKILL.md).
 
 ## License
 

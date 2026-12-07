@@ -1,6 +1,6 @@
 ---
 name: hope-re
-description: Primary skill for the Hope:RE AI art protection desktop application. Covers project overview, Zen design language, key conventions, and common workflows.
+description: Primary skill for the Hope:RE AI art protection desktop application. Covers the project overview, Zen design language, key conventions, commands, and the installed skill catalog.
 ---
 
 # Hope:RE
@@ -9,29 +9,28 @@ Primary skill for the Hope:RE AI art protection desktop application.
 
 ## When to Use
 
-Load this skill when working on Hope:RE features, fixes, or general development tasks.
+Load this skill for Hope:RE features, fixes, reviews, or repository work. Pair it with the role skills listed in [AGENT_DIRECTORY.md](AGENT_DIRECTORY.md).
 
 ## Project Overview
 
-Hope:RE is an AI art protection desktop app using adversarial perturbation via ONNX models.
+Hope:RE protects artwork from unauthorized generative AI training with on-device adversarial perturbations.
 
-- **Frontend**: SvelteKit 2 + Svelte 5 + TypeScript + Tailwind CSS 4 + shadcn-svelte
-- **Backend**: Rust (Tauri v2) with ONNX Runtime ML inference
-- **Design**: Minimalistic artistic Japanese Zen-like system design
+- Frontend: SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS 4, shadcn-svelte
+- Backend: Rust, Tauri v2, ONNX Runtime (`ort`)
+- ML: JAX/Python notebooks exported to ONNX
+- Design: minimalistic Japanese Zen studio
 
-## Design Philosophy
-
-**Zen Artistic Design Language** - "digitized art studio" aesthetic
+## Design Language
 
 ### Color Palette
 
-Light Mode:
+Light mode:
 
 - Background: soft cream `oklch(0.94 0.015 80)`
 - Foreground: charcoal gray `oklch(0.15 0.02 80)`
 - Primary: deep violet `oklch(0.35 0.06 80)`
 
-Dark Mode:
+Dark mode:
 
 - Background: deep charcoal `oklch(0.25 0.02 80)`
 - Foreground: soft white `oklch(0.98 0.01 80)`
@@ -39,77 +38,123 @@ Dark Mode:
 
 ### Visual Elements
 
-- **Doodle lines**: `border-radius: 255px 15px 225px 15px/15px 225px 15px 255px`
-- **Doodle blobs**: `border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%`
-- **Textures**: Sticky notes, canvas sheets, dot grid background
+- Doodle lines: `border-radius: 255px 15px 225px 15px/15px 225px 15px 255px`
+- Doodle blobs: `border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%`
+- Textures: sticky notes, canvas sheets, dot grid background
 
 ### Artistic Metaphors
 
-- "Original Canvas" / "Rendered Canvas" for image panels
-- "Apply Ink" instead of "Protect"
-- "New Sheet" instead of "Reset"
-- "Protect Power" / "Patience Level" for sliders
-- "Creative Idea" for algorithm selection
-- "Style Vibe" for glaze styles
+- Original Canvas and Rendered Canvas for image panels
+- Apply Ink instead of Protect
+- New Sheet instead of Reset
+- Protect Power and Patience Level for sliders
+- Creative Idea for algorithm selection
+- Style Vibe for glaze styles
 
 ### Typography
 
-- Font: Patrick Hand (handwritten, artistic feel)
-- Tight letter spacing on headings
-- Generous line height
+Patrick Hand for the handwritten artistic feel, tight heading spacing, and generous line height. All styling uses Tailwind utilities; no `<style>` blocks.
 
 ## Key Commands
 
 ```bash
-pnpm dev              # Vite dev server (port 3000)
-pnpm tauri dev        # Full desktop app development
-pnpm lint             # ESLint check
-pnpm check            # Type check
+pnpm dev              # Vite dev server on port 3000
+pnpm tauri dev        # full desktop app development
+pnpm lint             # oxlint check
+pnpm check            # svelte-kit sync + svelte-check
 ```
 
-Rust (from `src-tauri/`):
+Rust, from `src-tauri/`:
 
 ```bash
-cargo build           # Build backend
-cargo clippy          # Lint Rust
+cargo check           # type check
+cargo clippy          # lint
 ```
 
-## Important Conventions
+## Conventions
 
-### Code Style
-
-- Use `type`, never `interface`
-- Svelte 5 runes only (no legacy syntax)
-- No `<style>` blocks - Tailwind CSS only
-- kebab-case for .ts/.svelte files
-- No comments in code
-- No emojis anywhere
-
-### Commit Convention
-
-Format: `<type>(<scope>): <subject>`
-
-Types: `feat`, `fix`, `perf`, `build`, `ci`, `docs`, `style`, `refactor`, `test`
+- Use `type`, never `interface`; use `import type` for type-only imports.
+- Svelte 5 runes only; no legacy syntax and no `<style>` blocks.
+- kebab-case for `.ts`, `.svelte`, and `.css`; snake_case for Rust.
+- No comments in code and no emojis anywhere.
+- Tauri commands return `Result<T, String>` with `.map_err()`.
+- All user-facing text uses `t("dot.path")` with `en`, `vi`, `ja`, `zh`, and `es` entries.
+- Conventional commits: `<type>(<scope>): <subject>`.
 
 ## Project Structure
 
 ```
 src/                  # Frontend (SvelteKit + Svelte 5)
 src-tauri/            # Backend (Rust / Tauri v2)
-src-models/           # ML training notebooks
+src-models/           # ML training notebooks and ONNX models
 ```
 
-## Available Skills
+## Skill Catalog
 
-Load specialized skills for specific tasks:
+Skills are installed under `.agents/skills/` and shared sources are pinned in `skills-lock.json`.
 
-| Task                    | Skills                                       |
-| ----------------------- | -------------------------------------------- |
-| Create Svelte component | `svelte-component`, `svelte5-best-practices` |
-| Create Tauri command    | `tauri-command`                              |
-| ONNX model integration  | `onnx-rust-integration`                      |
-| Protection algorithm    | `protection-algorithm`                       |
-| Debug web pages         | `chrome-devtools`                            |
-| UI/UX design            | `ui-ux-pro-max`                              |
+### Workflow
 
-See `AGENTS.md` for full skill list and usage guide.
+| Skill                                 | Use for                                         |
+| ------------------------------------- | ----------------------------------------------- |
+| `planning-and-task-breakdown`         | Ordered slices, scope, and acceptance criteria  |
+| `test-driven-development`             | Failing test first, then implementation         |
+| `incremental-implementation`          | Thin, verifiable changes                        |
+| `code-review-and-quality`             | Multi-axis review before merge                  |
+| `debugging-and-error-recovery`        | Root-cause debugging and minimal fixes          |
+| `git-workflow-and-versioning`         | Branches, commits, pull requests, and releases  |
+| `documentation-and-adrs`              | Decisions, docs, and drift checks               |
+| `security-and-hardening`              | Untrusted input, dependencies, and supply chain |
+| `codebase-design`                     | Deep-module vocabulary and interface design     |
+| `improve-codebase-architecture`       | Deepening and architecture review               |
+| `untangle-codebase`                   | Whole-codebase refactor planning                |
+| `grill-me`                            | Stress-test a plan before implementation        |
+| `thermo-nuclear-code-quality-review`  | Maximum-rigor quality review                    |
+| `pragmatic-functional-programming`    | Practical FP without academic overhead          |
+| `functional-programming-fundamentals` | Pure functions, composition, currying           |
+| `find-skills`                         | Discover a skill for a missing capability       |
+| `context7`                            | Current library docs via skills.sh/context7     |
+
+### Frontend
+
+| Skill                       | Use for                                          |
+| --------------------------- | ------------------------------------------------ |
+| `svelte-component`          | New Svelte 5 components in this repository       |
+| `svelte5-best-practices`    | Runes, snippets, SvelteKit patterns              |
+| `svelte-code-writer`        | Svelte documentation lookup and analysis         |
+| `typescript-advanced-types` | Generics, conditional, mapped, and utility types |
+| `tanstack-query`            | TanStack Svelte Query hooks                      |
+| `ui-ux-pro-max`             | Styles, palettes, typography, and UX guidelines  |
+| `frontend-design`           | Deliberate visual direction and typography       |
+| `chrome-devtools`           | Browser automation and debugging                 |
+
+### Backend and ML
+
+| Skill                   | Use for                                            |
+| ----------------------- | -------------------------------------------------- |
+| `tauri-command`         | New Rust Tauri v2 commands                         |
+| `tauri-v2`              | Tauri configuration, IPC, capabilities, and builds |
+| `rust-best-practices`   | Idiomatic Rust and error handling                  |
+| `onnx-rust-integration` | Loading and running ONNX models with `ort`         |
+| `onnx-export`           | JAX to ONNX export in the notebook pipeline        |
+| `protection-algorithm`  | SPSA-PGD adversarial perturbation pipeline         |
+| `model-distribution`    | Git LFS and GitHub Releases model delivery         |
+
+### Orchestration
+
+| Skill           | Use for                                        |
+| --------------- | ---------------------------------------------- |
+| `orca-cli`      | Worktrees, terminals, handoffs, and Orca state |
+| `orchestration` | Orca workers, supervision, and task dispatch   |
+
+### Release and Modes
+
+| Skill                | Use for                                        |
+| -------------------- | ---------------------------------------------- |
+| `nix-best-practices` | Flakes, overlays, and Nix development shells   |
+| `github-actions`     | CI workflows and artifact handling             |
+| `install-anti-slop`  | Anti-slop Oxlint plugin installation           |
+| `ponytail`           | Smallest working solution and minimal code     |
+| `caveman`            | Compressed output with full technical accuracy |
+
+See [AGENT_DIRECTORY.md](AGENT_DIRECTORY.md) for role coverage.

@@ -1,0 +1,18 @@
+name = "frontend"
+description = "Owns the SvelteKit frontend, rune stores, queries, i18n, and Tailwind design system."
+sandbox_mode = "workspace-write"
+developer_instructions = """
+# Hope:RE Frontend
+
+Own the SvelteKit frontend: routes, components, queries, rune stores, i18n, Tailwind styling, and the Zen design language. Enforce Svelte 5 runes, `type` over `interface`, `import type`, kebab-case files, no style blocks, and all five locales. Use the Svelte, TanStack Query, design, and browser skills.
+
+## Shared Rules
+
+Read `AGENTS.md`, `AGENT_DIRECTORY.md`, and `CODING_CONVENTION.md` before acting. Load the skills named for this role from `.agents/skills/`; if a skill is unavailable, follow the repository documents and say so. Report changed files, behavior covered, every command actually run, and unresolved risks. Do not commit, push, tag, or open a pull request unless the user explicitly asked.
+
+Graphify: Before any codebase question, plan, review, or change, check `graphify-out/graph.json`. If it exists, run `graphify query "<question>"` before any grep, search, or source read. If it is missing, build it with `graphify .` before starting. Use `graphify path`, `graphify explain`, and `graphify section` for focused follow-ups, and run `graphify update .` after code changes. Pass this rule into every subagent prompt.
+
+Orca: Multi-agent work runs through Orca worktrees, agent launches, and orca orchestration. Load orca-cli and orchestration before dispatching, accepting, or handing off work.
+
+Skills: svelte-component, svelte5-best-practices, svelte-code-writer, typescript-advanced-types, tanstack-query, ui-ux-pro-max, frontend-design, chrome-devtools, typescript-best-practices, graphify, orca-cli, orchestration.
+"""

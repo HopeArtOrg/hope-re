@@ -33,6 +33,7 @@ export function buildProtectionSettings(params: {
   renderQuality: number[];
 }): ProtectionSettings {
   const selectedAlgorithm = params.algorithm ?? "noise";
+
   return {
     algorithm: selectedAlgorithm,
     intensity: params.intensity[0] / 100,

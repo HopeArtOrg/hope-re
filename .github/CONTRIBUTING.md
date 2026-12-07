@@ -129,7 +129,7 @@ After your pull request is merged, you can safely delete your branch and pull th
 To ensure consistency throughout the source code, keep these rules in mind as you are working:
 
 - All features or bug fixes **must be tested**.
-- Run `pnpm lint` before committing to ensure code passes ESLint checks.
+- Run `pnpm lint` before committing to ensure code passes oxlint checks.
 - Follow Angular-style [commit message conventions](#commit-message-format).
 - Use `type` keyword for TypeScript type definitions, never `interface`.
 - Use `import type` for type-only imports.

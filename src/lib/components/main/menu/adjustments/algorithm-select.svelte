@@ -10,16 +10,16 @@
 
   let { value = $bindable("noise") }: AlgorithmSelectProps = $props();
 
-  const currentAlgo = $derived(
-    algorithms.find(algo => algo.value === value) ?? algorithms[0],
-  );
+  const currentAlgo = $derived(algorithms.find((algo) => algo.value === value) ?? algorithms[0]);
 
   const triggerContent = $derived(t(`algorithms.${currentAlgo.value}.label`));
 </script>
 
 <div class="space-y-4">
   <div class="flex items-center gap-3">
-    <div class={cn("p-2.5 doodle-blob bg-card border-2 border-foreground/10", currentAlgo.bgColour)}>
+    <div
+      class={cn("p-2.5 doodle-blob bg-card border-2 border-foreground/10", currentAlgo.bgColour)}
+    >
       <PaletteIcon class={cn("size-5", currentAlgo.colour)} />
     </div>
     <span class="text-xl font-bold text-foreground/80">{t("algorithmSelect.title")}</span>
@@ -38,7 +38,9 @@
             </div>
             <div class="flex-1">
               <p class="font-bold text-lg">{t(`algorithms.${algo.value}.label`)}</p>
-              <p class="text-sm text-muted-foreground/80">{t(`algorithms.${algo.value}.description`)}</p>
+              <p class="text-sm text-muted-foreground/80">
+                {t(`algorithms.${algo.value}.description`)}
+              </p>
             </div>
           </div>
         </Select.Item>

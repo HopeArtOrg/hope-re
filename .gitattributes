@@ -1,1 +1,7 @@
 src-models/models/*.onnx filter=lfs diff=lfs merge=lfs -text
+.agents/** linguist-vendored
+.opencode/skills/** linguist-vendored
+.codex/skills/** linguist-vendored
+.claude/skills/** linguist-vendored
+tools/oxlint/anti-slop/** linguist-vendored
+graphify-out/** linguist-generated

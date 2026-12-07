@@ -31,14 +31,12 @@ export async function extractWatermark(input: ExtractWatermarkInput): Promise<st
 
 export function useEmbedWatermark() {
   return createMutation(() => ({
-    mutationFn: async (input: EmbedWatermarkInput) =>
-      await embedWatermark(input),
+    mutationFn: async (input: EmbedWatermarkInput) => await embedWatermark(input),
   }));
 }
 
 export function useExtractWatermark() {
   return createMutation(() => ({
-    mutationFn: async (input: ExtractWatermarkInput) =>
-      await extractWatermark(input),
+    mutationFn: async (input: ExtractWatermarkInput) => await extractWatermark(input),
   }));
 }

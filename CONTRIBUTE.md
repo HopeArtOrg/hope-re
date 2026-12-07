@@ -1,6 +1,18 @@
 # Hope:RE - Contributing Guide
 
-How to set up, develop, test, commit, and release. For architecture see [CODEBASE.md](CODEBASE.md); for code style see [CODING_CONVENTION.md](CODING_CONVENTION.md).
+How to set up, develop, test, commit, and release. For architecture see [CODEBASE.md](CODEBASE.md); for code style see [CODING_CONVENTION.md](CODING_CONVENTION.md); for agent roles and ownership see [AGENT_DIRECTORY.md](AGENT_DIRECTORY.md).
+
+## Development Shell
+
+The repository ships a Nix flake with the Tauri system libraries and the Rust, Node, pnpm, and Lefthook toolchain.
+
+```bash
+nix develop          # enter the shell directly
+direnv allow         # or load it automatically with direnv
+pnpm install         # install frontend dependencies
+```
+
+`.envrc` loads the flake and any local `.env` file. The first `direnv allow` builds the shell.
 
 ## Build / Dev / Lint Commands
 
@@ -8,8 +20,8 @@ How to set up, develop, test, commit, and release. For architecture see [CODEBAS
 pnpm install              # install frontend dependencies
 pnpm dev                  # start Vite dev server (port 3000)
 pnpm build                # production build (Vite SSG)
-pnpm lint                 # ESLint check (strict, replaces Prettier)
-pnpm format               # ESLint auto-fix
+pnpm lint                 # oxlint check
+pnpm format               # oxfmt
 pnpm check                # svelte-kit sync + svelte-check (type checking)
 pnpm check:watch          # same with --watch
 pnpm tauri dev             # full desktop app dev (Rust + frontend)
@@ -27,12 +39,23 @@ cargo fmt                  # format Rust code (rustfmt)
 
 ## Testing
 
-No test framework is currently configured. There are no test files in the repo.
-If adding tests, use `vitest` for frontend and `cargo test` for Rust.
+Vitest covers the frontend and Cargo covers the Rust backend. The test layout mirrors the tachyon
+project: category folders under `tests/` for frontend and `src-tauri/tests/` for Rust.
+
+```bash
+pnpm test                  # Vitest run
+pnpm i18n:check             # x18n key, placeholder, and usage check
+pnpm test:watch            # Vitest watch
+pnpm test:coverage         # Vitest with v8 coverage
+cargo test --tests         # Rust integration tests, from src-tauri/
+```
+
+The agent test-first gate applies: write the failing test before implementing a behavior change.
 
 ## Pre-commit Hooks
 
-Husky runs `lint-staged` on pre-commit which executes `pnpm lint` on all staged files.
+Lefthook runs the `pre-commit` job from `.lefthook.yml`, which executes `pnpm lint`.
+Install the hooks with `pnpm install` (the `prepare` script runs `lefthook install`).
 Always run `pnpm lint` before committing.
 
 ## Commit Convention

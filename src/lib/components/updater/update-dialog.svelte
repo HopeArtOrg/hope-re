@@ -12,8 +12,8 @@
   let hasAutoOpened = false;
 
   const renderedNotes = $derived.by(() => {
-    if (!updater.releaseNotes)
-      return "";
+    if (!updater.releaseNotes) return "";
+
     return parseMarkdown(updater.releaseNotes);
   });
 
@@ -28,8 +28,7 @@
 <Dialog.Root
   open={updater.dialogOpen}
   onOpenChange={(open) => {
-    if (!open)
-      updater.dismiss();
+    if (!open) updater.dismiss();
   }}
 >
   <Dialog.Content
@@ -74,7 +73,9 @@
 
       {#if updater.isDownloading}
         <div class="space-y-2">
-          <div class="flex items-center justify-between text-xs text-muted-foreground uppercase tracking-wider font-medium">
+          <div
+            class="flex items-center justify-between text-xs text-muted-foreground uppercase tracking-wider font-medium"
+          >
             <span>{t("updater.downloading")}</span>
             <span class="tabular-nums opacity-60">{updater.downloadProgress}%</span>
           </div>
@@ -98,18 +99,10 @@
 
     <Dialog.Footer class="mt-4 shrink-0">
       {#if !updater.isActive}
-        <Button
-          variant="outline"
-          size="sm"
-          onclick={() => updater.dismiss()}
-        >
+        <Button variant="outline" size="sm" onclick={() => updater.dismiss()}>
           {t("updater.later")}
         </Button>
-        <Button
-          size="sm"
-          onclick={() => updater.downloadAndInstall()}
-          class="gap-2"
-        >
+        <Button size="sm" onclick={() => updater.downloadAndInstall()} class="gap-2">
           <CircleArrowUpIcon class="size-3.5" />
           {t("updater.update")}
         </Button>

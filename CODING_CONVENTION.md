@@ -1,10 +1,10 @@
 # Hope:RE - Coding Conventions
 
-Code style standards for the TypeScript/Svelte frontend and the Rust backend. Most of these are enforced by ESLint (frontend) and rustfmt/clippy (backend); the rest are project conventions that reviews hold the line on. For architecture see [CODEBASE.md](CODEBASE.md); for setup, workflow, and releases see [CONTRIBUTE.md](CONTRIBUTE.md).
+Code style standards for the TypeScript/Svelte frontend and the Rust backend. Most of these are enforced by oxlint and oxfmt (frontend) and rustfmt/clippy (backend); the rest are project conventions that reviews hold the line on. For architecture see [CODEBASE.md](CODEBASE.md); for setup, workflow, and releases see [CONTRIBUTE.md](CONTRIBUTE.md).
 
 ## Code Style - TypeScript / Svelte
 
-### Formatting (enforced by ESLint, Prettier is disabled)
+### Formatting (enforced by oxfmt)
 
 - 2 spaces indent
 - Semicolons always
@@ -13,7 +13,7 @@ Code style standards for the TypeScript/Svelte frontend and the Rust backend. Mo
 
 ### File Naming
 
-- **kebab-case** for all `.ts`, `.svelte`, `.css` files (enforced by ESLint)
+- **kebab-case** for all `.ts`, `.svelte`, `.css` files (enforced by oxlint)
 - Rust files use **snake_case** (excluded from kebab-case rule)
 - Stores: `use-*.svelte.ts` pattern
 - Component directories: `index.svelte` as entry, `index.ts` for barrel exports
@@ -64,9 +64,12 @@ Code style standards for the TypeScript/Svelte frontend and the Rust backend. Mo
 ### Internationalization (i18n)
 
 - Supported locales: English (`en`), Vietnamese (`vi`), Japanese (`ja`), Chinese (`zh`), Spanish (`es`).
-- No i18n library. `lib/i18n/locales/en.ts` is the source of truth and exports
-  `type Messages = typeof en`; `vi`/`ja`/`zh`/`es` are typed `Messages`, so `pnpm check`
-  fails if any locale drifts out of key-sync. Add every new key to all five files.
+- Locale files are JSON: `src/lib/i18n/locales/{en,vi,ja,zh,es}.json`. `en.json` is the
+  source of truth. `src/lib/i18n/index.ts` defines `type Messages = typeof en`, the `Locale`
+  union, `dictionaries`, and the `locales` list; the other locales are typed `Messages`, so
+  `pnpm check` fails if any locale drifts out of key-sync. Add every new key to all five files.
+- `pnpm i18n:check` runs x18n over the JSON files and the `t("dot.path")` calls. It
+  reports missing keys, placeholder mismatches, unused keys, and identical values.
 - Never hardcode user-facing text (template nodes, `placeholder`/`title`/`aria-label`,
   `toast.*`, `sr-only`, progress messages). Use `t("dot.path")` from
   `$lib/stores/use-i18n.svelte`; it is reactive in `.svelte` and callable in `.svelte.ts`.

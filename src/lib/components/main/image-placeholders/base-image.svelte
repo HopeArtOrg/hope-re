@@ -8,6 +8,7 @@
     ACCEPT_IMAGE,
     Root as FileDropZone,
     Trigger as FileDropZoneTrigger,
+    type FileRejectedReason,
   } from "$lib/components/ui/file-drop-zone";
   import { t } from "$lib/stores/use-i18n.svelte";
   import { cn } from "$lib/utils";
@@ -21,24 +22,24 @@
     containerClass,
   }: BaseImagePlaceholderProps = $props();
 
-  const REJECTION_KEYS: Record<string, string> = {
+  const REJECTION_KEYS: Record<FileRejectedReason, string> = {
     "Maximum file size exceeded": "fileDropZone.maxSizeExceeded",
     "Maximum files uploaded": "fileDropZone.maxFilesUploaded",
     "File type not allowed": "fileDropZone.typeNotAllowed",
   };
 
-  function handleFileRejected({ reason, file }: { reason: string; file: File }) {
+  function handleFileRejected({ reason, file }: { reason: FileRejectedReason; file: File }) {
     const key = REJECTION_KEYS[reason];
     toast.error(`${file.name}: ${key ? t(key) : reason}`);
   }
 
   const labelColour = $derived<string>(
-    readonly ? "text-emerald-700/60 dark:text-emerald-400/60" : "text-amber-800/60 dark:text-amber-400/60",
+    readonly
+      ? "text-emerald-700/60 dark:text-emerald-400/60"
+      : "text-amber-800/60 dark:text-amber-400/60",
   );
 
-  const labelBgColour = $derived<string>(
-    readonly ? "bg-emerald-500/10" : "bg-amber-500/10",
-  );
+  const labelBgColour = $derived<string>(readonly ? "bg-emerald-500/10" : "bg-amber-500/10");
 
   const isSticky = $derived(containerClass?.includes("sticky-note"));
   const isCanvas = $derived(containerClass?.includes("canvas-sheet"));
@@ -46,14 +47,20 @@
 
 <div class={cn("flex flex-col h-full overflow-hidden", containerClass)}>
   {#if isSticky}
-    <div class="absolute top-2 left-1/2 -translate-x-1/2 size-4 rounded-full bg-red-500 shadow-inner z-50 decorative-doodle">
+    <div
+      class="absolute top-2 left-1/2 -translate-x-1/2 size-4 rounded-full bg-red-500 shadow-inner z-50 decorative-doodle"
+    >
       <div class="absolute inset-1 rounded-full bg-red-400 opacity-50"></div>
     </div>
   {/if}
 
   {#if isCanvas}
-    <div class="absolute top-0 left-10 w-8 h-4 bg-zinc-400 rounded-b-sm shadow-sm z-50 decorative-doodle"></div>
-    <div class="absolute top-0 right-10 w-8 h-4 bg-zinc-400 rounded-b-sm shadow-sm z-50 decorative-doodle"></div>
+    <div
+      class="absolute top-0 left-10 w-8 h-4 bg-zinc-400 rounded-b-sm shadow-sm z-50 decorative-doodle"
+    ></div>
+    <div
+      class="absolute top-0 right-10 w-8 h-4 bg-zinc-400 rounded-b-sm shadow-sm z-50 decorative-doodle"
+    ></div>
   {/if}
 
   <div class="mb-3 flex items-center gap-2 relative z-10">
@@ -66,20 +73,25 @@
   </div>
 
   {#if !readonly && onUpload}
-    <FileDropZone onUpload={onUpload}
-                  maxFiles={1}
-                  fileCount={0}
-                  accept={ACCEPT_IMAGE}
-                  onFileRejected={handleFileRejected}>
+    <FileDropZone
+      {onUpload}
+      maxFiles={1}
+      fileCount={0}
+      accept={ACCEPT_IMAGE}
+      onFileRejected={handleFileRejected}
+    >
       <FileDropZoneTrigger class="flex-1">
-        <div class={cn(
-          "relative flex-1 rounded-xl border-2 border-dashed overflow-hidden min-h-[300px] md:min-h-[400px] transition-colors border-foreground/10",
-          !imageSrc && "cursor-pointer hover:bg-black/5",
-        )}>
+        <div
+          class={cn(
+            "relative flex-1 rounded-xl border-2 border-dashed overflow-hidden min-h-[300px] md:min-h-[400px] transition-colors border-foreground/10",
+            !imageSrc && "cursor-pointer hover:bg-black/5",
+          )}
+        >
           {#if imageSrc}
             <div class="absolute inset-0 flex items-center justify-center p-4">
-              <div class="absolute inset-0 opacity-10"
-                   style="
+              <div
+                class="absolute inset-0 opacity-10"
+                style="
                      background-image:
                      linear-gradient(45deg, #ccc 25%, transparent 25%),
                      linear-gradient(-45deg, #ccc 25%, transparent 25%),
@@ -90,9 +102,11 @@
                    "
               ></div>
 
-              <img src={imageSrc}
-                   alt={label}
-                   class="relative z-10 max-w-full max-h-full object-contain rounded-lg shadow-sm" />
+              <img
+                src={imageSrc}
+                alt={label}
+                class="relative z-10 max-w-full max-h-full object-contain rounded-lg shadow-sm"
+              />
             </div>
           {:else}
             <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
@@ -112,13 +126,16 @@
       </FileDropZoneTrigger>
     </FileDropZone>
   {:else}
-    <div class={cn(
-      "relative flex-1 rounded-xl border-2 border-dashed overflow-hidden min-h-[300px] md:min-h-[400px] transition-colors border-foreground/10",
-    )}>
+    <div
+      class={cn(
+        "relative flex-1 rounded-xl border-2 border-dashed overflow-hidden min-h-[300px] md:min-h-[400px] transition-colors border-foreground/10",
+      )}
+    >
       {#if imageSrc}
         <div class="absolute inset-0 flex items-center justify-center p-4">
-          <div class="absolute inset-0 opacity-10"
-               style="
+          <div
+            class="absolute inset-0 opacity-10"
+            style="
                  background-image:
                  linear-gradient(45deg, #ccc 25%, transparent 25%),
                  linear-gradient(-45deg, #ccc 25%, transparent 25%),
@@ -129,9 +146,11 @@
                "
           ></div>
 
-          <img src={imageSrc}
-               alt={label}
-               class="relative z-10 max-w-full max-h-full object-contain rounded-lg shadow-sm" />
+          <img
+            src={imageSrc}
+            alt={label}
+            class="relative z-10 max-w-full max-h-full object-contain rounded-lg shadow-sm"
+          />
         </div>
 
         {@render children?.()}

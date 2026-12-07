@@ -1,7 +1,7 @@
 # Hope:RE - Codebase Guide
 
 AI art protection desktop app (adversarial perturbation via ONNX models).
-Frontend: SvelteKit 2 + Svelte 5 + TypeScript + Tailwind CSS 4 + shadcn-svelte.
+Frontend: SvelteKit 3 + Svelte 5 + TypeScript + Tailwind CSS 4 + shadcn-svelte.
 Backend: Rust (Tauri v2) with ONNX Runtime ML inference.
 Design philosophy: minimalistic artistic Japanese Zen-like system design.
 
@@ -14,7 +14,7 @@ src/                      # Frontend (SvelteKit + Svelte 5)
   lib/components/         # UI components (shadcn-svelte based)
   lib/queries/            # TanStack Query hooks (by domain)
   lib/stores/             # Svelte 5 rune composables (use-*.svelte.ts)
-  lib/i18n/               # Message dictionaries (en/vi/ja/zh) + Messages type
+  lib/i18n/               # Registry in index.ts (Messages, Locale, dictionaries, locales) + JSON dictionaries in locales/ (en/vi/ja/zh/es)
   lib/constants.ts        # Algorithm/style/preset definitions
   lib/utils.ts            # cn(), parseMarkdown, type helpers
   routes/                 # SvelteKit routes (SPA, SSR disabled)
@@ -62,6 +62,13 @@ CLIP normalization is baked into the model graph.
 3. `publish.yml` uploads to GitHub Release after Tauri build
 4. App downloads at runtime via `model_downloader.rs`
 5. Stored in `app_data_dir/models/`
+
+### Performance Paths
+
+- ONNX sessions are cached in `ProtectionState` by model name, so repeated protections reuse the loaded graph instead of reading the 350 MB model again.
+- SPSA reuses the direction, plus-tile, and minus-tile buffers across every direction and iteration.
+- Rayon parallelizes fallback noise, pixel application, and result blending across available cores.
+- The frontend is linted and formatted by oxlint/oxfmt with tsgolint type-aware rules; TypeScript 6.0.3 stays pinned because svelte-check does not support TypeScript 7 yet.
 
 ### Inference Pipeline (Rust)
 
