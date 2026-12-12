@@ -4,7 +4,7 @@ Reference for the GitHub Actions pipelines: what runs, when, and what they produ
 
 ## Pull Requests and Pushes
 
-Five workflows run on pull requests targeting `main` and pushes to `main`. Each filters changed paths independently. Rust jobs watch `src-tauri/**`, and frontend jobs watch `src/**`, `tests/**`, package files and selected configuration. Each also watches its own workflow file. Changes to `src-tauri/tauri.conf.json` trigger both Rust jobs, `android.yml` and `ts-test.yml`, which runs the content security policy tests in `tests/unit-test/tauri-config.test.ts`. Changes confined to root Markdown files skip these jobs.
+Four workflows run on pull requests targeting `main` and pushes to `main`. Each filters changed paths independently. Rust jobs watch `src-tauri/**`, and frontend jobs watch `src/**`, `tests/**`, package files and selected configuration. Each also watches its own workflow file. Changes to `src-tauri/tauri.conf.json` trigger both Rust jobs and `ts-test.yml`, which runs the content security policy tests in `tests/unit-test/tauri-config.test.ts`. Changes confined to root Markdown files skip these jobs.
 
 The frontend jobs install Node.js 26.15.0 and pnpm 12.29.0, then run `pnpm install --frozen-lockfile`. Rust jobs use Rust 1.100.1 and run the Cargo commands in `src-tauri/`.
 
@@ -14,19 +14,6 @@ The frontend jobs install Node.js 26.15.0 and pnpm 12.29.0, then run `pnpm insta
 | `ts-test.yml`   | Frontend behavior                     | `pnpm check`, `pnpm test:coverage`, coverage artifact                  |
 | `rust-lint.yml` | Rust sources and tests                | `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings` |
 | `rust-test.yml` | Rust behavior                         | `cargo test --tests`                                                   |
-| `android.yml`   | ARM64 debug APK                       | `pnpm tauri android build --debug --apk --target aarch64`              |
-
-### Android debug build
-
-`.github/workflows/android.yml` watches its own file and the following paths under `src-tauri/` for both events.
-
-- `gen/android/**` except `gen/android/app/src/main/assets/**`
-- `tauri.conf.json`, `tauri.android.conf.json`, `build.rs`, `Cargo.toml` and `Cargo.lock`
-- `src/onnx_integration/model_downloader.rs` and `src/onnx_integration/model_tls.rs`
-
-The Ubuntu 24.04 runner uses the same Node.js, pnpm and Rust versions as the other jobs. It installs the `aarch64-linux-android` target, runs `pnpm install --frozen-lockfile`, selects JDK 21 and sets `NDK_HOME` from `ANDROID_NDK_HOME`.
-
-The job expects exactly one debug APK, tests its archive with `unzip -tq` and checks for `lib/arm64-v8a/libhope_remake_lib.so`. It stops after package verification. Device testing and APK distribution are separate steps outside this workflow.
 
 ## Release Pipeline (`publish.yml`)
 

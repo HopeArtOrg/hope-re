@@ -38,16 +38,23 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --all --check
 ```
 
-### Android ARM64 debug build
+### Manual Android ARM64 debug build
 
-To reproduce `android.yml` locally, install the Android SDK and NDK and the `aarch64-linux-android` Rust target. Set `JAVA_HOME` to JDK 21, `ANDROID_HOME` to the SDK directory and `NDK_HOME` to the NDK directory. From the repository root, run the following commands.
+Install the Android SDK and NDK and the `aarch64-linux-android` Rust target. Set `JAVA_HOME` to JDK 21, `ANDROID_HOME` to the SDK directory and `NDK_HOME` to the NDK directory. From the repository root, run the following commands.
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm tauri android build --debug --apk --target aarch64
 ```
 
-Look for one APK under `src-tauri/gen/android/app/build/outputs/apk/*/debug/`. CI checks archive integrity and the ARM64 library. Test startup on a device or emulator separately.
+Look for one APK under `src-tauri/gen/android/app/build/outputs/apk/*/debug/`. Set `APK` to its path and check the archive and ARM64 library.
+
+```bash
+unzip -tq "$APK"
+unzip -Z1 "$APK" | grep -Fx 'lib/arm64-v8a/libhope_remake_lib.so'
+```
+
+Install the APK on an ARM64 device or emulator and test startup.
 
 ## Testing
 
@@ -83,7 +90,6 @@ Example: `feat(protection): add nightshade intensity control`
 Full pipeline reference: [CI_CD_PIPELINE.md](CI_CD_PIPELINE.md).
 
 - Pull requests into `main` and pushes to `main` run separate lint and test workflows for TypeScript and Rust according to the changed paths. Editing `src-tauri/tauri.conf.json` also triggers `ts-test.yml` to check the Tauri content security policy.
-- `android.yml` checks the ARM64 debug APK on changes to the Android project, Tauri configuration and selected Rust inputs. See the [Android path filters](CI_CD_PIPELINE.md#android-debug-build).
 - Pushing a `v*` tag starts `publish.yml`. After `validate-release` succeeds, the four desktop builds publish bundles and the updater manifest. Model upload waits for all four builds to succeed.
 
 ## Cutting a Release
@@ -94,7 +100,7 @@ Use a stable semantic version tag of the form `vMAJOR.MINOR.PATCH`. The `validat
    (local `hope-ad` package), and `src-tauri/tauri.conf.json`. The job blocks publication unless all four match the tag without its leading `v`.
 2. Add a nonempty `## [x.y.z]` section to `CHANGELOG.md`. The workflow extracts the release notes
    from it (tag `v2.5.0` maps to section `## [2.5.0]`). Check this manually because missing notes produce a generic release body.
-3. Merge through an assigned and labeled pull request. Confirm all four lint and test workflows and the Android debug build passed on the exact merged `main` commit. Check the release notes, signing secrets and availability of all three Git LFS objects.
+3. Merge through an assigned and labeled pull request. Confirm all four lint and test workflows passed on the exact merged `main` commit. Check the release notes, signing secrets and availability of all three Git LFS objects.
 4. As the authorized releaser, check that the version tag is unused locally and remotely. Create a signed annotated tag on the verified commit. Replace `vX.Y.Z` with the release tag and set `COMMIT_SHA` to the verified commit.
 
 ```bash
