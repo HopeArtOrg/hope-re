@@ -31,6 +31,18 @@
 
   let dialogOpen = $state<boolean>(false);
 
+  function focusWhenScrollable(node: HTMLElement) {
+    function updateTabIndex() {
+      node.tabIndex = node.scrollHeight > node.clientHeight ? 0 : -1;
+    }
+
+    const observer = new ResizeObserver(updateTabIndex);
+    observer.observe(node);
+    updateTabIndex();
+
+    return () => observer.disconnect();
+  }
+
   function handleDialogOpen(open: boolean) {
     dialogOpen = open;
   }
@@ -51,8 +63,10 @@
     {/snippet}
   </Dialog.Trigger>
 
-  <Dialog.Content class="max-w-md blue-note border-2 border-foreground/10 p-10">
-    <Dialog.Header>
+  <Dialog.Content
+    class="blue-note flex max-h-[calc(100dvh-4rem)] flex-col gap-2 border-2 border-foreground/10 p-5 sm:max-w-md sm:p-6"
+  >
+    <Dialog.Header class="shrink-0 pe-6">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-4">
           <div class="p-3 doodle-blob bg-primary/10 border-2 border-foreground/5">
@@ -65,7 +79,11 @@
       </div>
     </Dialog.Header>
 
-    <div class="mt-6">
+    <section
+      aria-label={t("systemInfo.specs")}
+      {@attach focusWhenScrollable}
+      class="-mx-4 min-h-0 overflow-y-auto overscroll-contain rounded-lg px-4 py-5 wrap-anywhere focus-visible:ring-2 focus-visible:ring-ring"
+    >
       {#if isLoading && !info}
         <div class="flex flex-col items-center justify-center py-12">
           <LoaderCircleIcon class="size-10 animate-spin text-primary mb-3" />
@@ -163,10 +181,12 @@
           </div>
         </div>
       {/if}
-    </div>
+    </section>
 
     {#if info && !isLoading}
-      <div class="flex items-center justify-between mt-8 pt-6 border-t-2 border-foreground/10">
+      <div
+        class="flex shrink-0 flex-wrap items-center justify-between gap-2 pt-3 border-t-2 border-foreground/10"
+      >
         <p class="text-xs font-bold text-muted-foreground/60 italic">
           {t("systemInfo.lastCheck", { time: new Date(dataUpdatedAt).toLocaleTimeString() })}
         </p>

@@ -1,5 +1,7 @@
 pub mod capabilities;
 pub mod model_downloader;
+#[cfg(target_os = "android")]
+mod model_tls;
 pub mod protection;
 
 pub use capabilities::get_inference_capabilities;

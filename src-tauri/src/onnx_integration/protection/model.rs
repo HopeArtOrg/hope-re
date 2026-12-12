@@ -5,31 +5,10 @@ use ort::session::Session;
 use std::sync::OnceLock;
 
 use crate::onnx_integration::capabilities::build_execution_providers;
-use crate::onnx_integration::model_downloader::resolve_downloaded_model;
-
-fn is_git_lfs_pointer(bytes: &[u8]) -> bool {
-    bytes.starts_with(b"version https://git-lfs.github.com/spec/")
-}
+use crate::onnx_integration::model_downloader::{read_verified_model, resolve_downloaded_model};
 
 pub fn load_model(model_path: &std::path::Path) -> Result<Session, String> {
-    let model_bytes = std::fs::read(model_path)
-        .map_err(|e| format!("Failed to read model at {:?}: {}", model_path, e))?;
-
-    if is_git_lfs_pointer(&model_bytes) {
-        return Err(format!(
-            "Model at {:?} is a Git LFS pointer ({}B), not the actual ONNX model.\nThe model files are not downloaded. Please run: git lfs pull\nOr download models from the app settings if Git LFS is not available.",
-            model_path,
-            model_bytes.len()
-        ));
-    }
-
-    if model_bytes.len() < 1000 {
-        log::warn!(
-            "Model file {:?} is suspiciously small ({}B), may not be a valid ONNX file",
-            model_path,
-            model_bytes.len()
-        );
-    }
+    let model_bytes = read_verified_model(model_path)?;
 
     let eps = build_execution_providers();
 
@@ -113,10 +92,8 @@ pub fn resolve_model_path(app: &tauri::AppHandle, model_filename: &str) -> Resul
         ];
 
         for path in &dev_candidates {
-            if let Ok(canonical) = path.canonicalize() {
-                if canonical.exists() {
-                    return Ok(canonical);
-                }
+            if path.is_file() {
+                return Ok(path.clone());
             }
         }
     }
@@ -125,4 +102,24 @@ pub fn resolve_model_path(app: &tauri::AppHandle, model_filename: &str) -> Resul
         "Model file {} not found. Please download models from the app settings or ensure they are available in {:?}",
         model_filename, resource_dir
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_replacement_before_ort_parses_it() {
+        let dir = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        std::fs::create_dir(&dir).unwrap();
+        let candidate = dir.join("noise_algorithm.onnx");
+        std::fs::write(&candidate, b"original").unwrap();
+        let resolved = candidate.canonicalize().unwrap();
+        let replacement = dir.join("replacement");
+        std::fs::write(&replacement, [0; 4096]).unwrap();
+        std::fs::rename(replacement, candidate).unwrap();
+        let result = load_model(&resolved);
+        std::fs::remove_dir_all(dir).unwrap();
+        assert!(matches!(result, Err(error) if error.contains("integrity")));
+    }
 }

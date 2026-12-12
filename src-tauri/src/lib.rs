@@ -1,5 +1,6 @@
 pub mod blind_watermark;
 mod commands;
+mod image_input;
 #[cfg(not(all(target_os = "android", not(target_arch = "aarch64"))))]
 mod onnx_integration;
 #[cfg(all(target_os = "android", not(target_arch = "aarch64")))]
@@ -57,4 +58,53 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[test]
+fn main_window_permissions_match_frontend_operations() {
+    use std::collections::BTreeSet;
+    use tauri::utils::acl::capability::{CapabilityFile, PermissionEntry};
+
+    let CapabilityFile::Capability(capability) = include_str!("../capabilities/default.json")
+        .parse()
+        .unwrap()
+    else {
+        panic!("expected one main window capability");
+    };
+    assert_eq!(capability.windows, ["main"]);
+    assert!(capability.local && capability.remote.is_none());
+    assert!(capability.webviews.is_empty());
+    let permissions: BTreeSet<_> = capability
+        .permissions
+        .iter()
+        .map(|permission| match permission {
+            PermissionEntry::PermissionRef(id) => id.get(),
+            _ => panic!("unexpected filesystem or command scope"),
+        })
+        .collect();
+    assert_eq!(
+        permissions,
+        BTreeSet::from([
+            "core:event:allow-listen",
+            "core:event:allow-unlisten",
+            "core:resources:allow-close",
+            "core:window:allow-close",
+            "core:window:allow-minimize",
+            "core:window:allow-is-maximized",
+            "core:window:allow-toggle-maximize",
+            "core:window:allow-internal-toggle-maximize",
+            "core:window:allow-start-dragging",
+            "store:allow-get",
+            "store:allow-set",
+            "store:allow-load",
+            "dialog:allow-save",
+            "fs:deny-default",
+            "fs:deny-open",
+            "fs:deny-write",
+            "fs:allow-write-file",
+            "updater:allow-check",
+            "updater:allow-download-and-install",
+            "process:allow-restart",
+        ])
+    );
 }
