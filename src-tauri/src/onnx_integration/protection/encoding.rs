@@ -18,7 +18,8 @@ pub fn apply_fallback_noise(
     intensity: f32,
     seed: u32,
     iterations: u32,
-) -> DynamicImage {
+    mut cancelled: impl FnMut() -> bool,
+) -> Result<DynamicImage, String> {
     let mut rgba = img.to_rgba8();
     let width = rgba.width();
     let height = rgba.height();
@@ -26,11 +27,16 @@ pub fn apply_fallback_noise(
     let iterations = iterations.max(1);
     let epsilon = intensity * 255.0;
 
-    let mut perturbation_r = vec![0.0f32; num_pixels];
-    let mut perturbation_g = vec![0.0f32; num_pixels];
-    let mut perturbation_b = vec![0.0f32; num_pixels];
+    if num_pixels == 0 {
+        return Ok(DynamicImage::ImageRgba8(rgba));
+    }
+    let mut perturbation = vec![[0.0f32; 3]; num_pixels];
+    let mut horizontal = vec![0.0f32; width as usize];
 
     for k in 0..iterations {
+        if cancelled() {
+            return Err("Protection cancelled".to_string());
+        }
         let step_size = epsilon / (1.0 + k as f32 * 0.3);
         let iter_seed = seed.wrapping_add(k.wrapping_mul(7919));
 
@@ -39,59 +45,57 @@ pub fn apply_fallback_noise(
         let (phase_x, phase_y) = seeded_rand_pair(iter_seed.wrapping_add(k));
         let freq = (2.0 + (k % 7) as f32) * std::f32::consts::PI * 2.0;
 
-        perturbation_r
-            .par_iter_mut()
-            .zip(perturbation_g.par_iter_mut())
-            .zip(perturbation_b.par_iter_mut())
+        for (x, value) in horizontal.iter_mut().enumerate() {
+            *value = (x as f32 * freq / width as f32 + phase_x * std::f32::consts::TAU).sin();
+        }
+
+        perturbation
+            .par_chunks_mut(width as usize)
             .enumerate()
-            .for_each(|(idx, ((dr_out, dg_out), db_out))| {
-                let x = (idx as u32) % width;
-                let y = (idx as u32) / width;
-                let mut dr = 0.0f32;
-                let mut dg = 0.0f32;
-                let mut db = 0.0f32;
-
-                for (si, &scale) in noise_scales.iter().enumerate() {
-                    let bx = x / scale;
-                    let by = y / scale;
-                    let block_seed = iter_seed
-                        .wrapping_add(bx.wrapping_mul(31))
-                        .wrapping_add(by.wrapping_mul(17))
-                        .wrapping_add(si as u32 * 9973);
-
-                    let weight = 1.0 / (si as f32 + 1.0);
-                    dr += (seeded_rand(block_seed.wrapping_add(1)) - 0.5) * weight;
-                    dg += (seeded_rand(block_seed.wrapping_add(2)) - 0.5) * weight;
-                    db += (seeded_rand(block_seed.wrapping_add(3)) - 0.5) * weight;
-                }
-
-                let wave = ((x as f32 * freq / width as f32 + phase_x * std::f32::consts::TAU)
-                    .sin()
-                    * (y as f32 * freq / height as f32 + phase_y * std::f32::consts::TAU).cos())
-                    * 0.15;
-
-                dr = (dr + wave) * step_size;
-                dg = (dg + wave * 0.8) * step_size;
-                db = (db + wave * 1.2) * step_size;
-
-                *dr_out = (*dr_out + dr).clamp(-epsilon, epsilon);
-                *dg_out = (*dg_out + dg).clamp(-epsilon, epsilon);
-                *db_out = (*db_out + db).clamp(-epsilon, epsilon);
-            });
+            .for_each_init(
+                || vec![[0.0f32; 3]; width as usize],
+                |noise, (y, row)| {
+                    noise.fill([0.0; 3]);
+                    for (si, &scale) in noise_scales.iter().enumerate() {
+                        let row_seed = iter_seed
+                            .wrapping_add((y as u32 / scale).wrapping_mul(17))
+                            .wrapping_add(si as u32 * 9973);
+                        let weight = 1.0 / (si as f32 + 1.0);
+                        for (bx, block) in noise.chunks_mut(scale as usize).enumerate() {
+                            let seed = row_seed.wrapping_add((bx as u32).wrapping_mul(31));
+                            let rgb = [1, 2, 3]
+                                .map(|i| (seeded_rand(seed.wrapping_add(i)) - 0.5) * weight);
+                            for pixel in block {
+                                for c in 0..3 {
+                                    pixel[c] += rgb[c];
+                                }
+                            }
+                        }
+                    }
+                    let vertical =
+                        (y as f32 * freq / height as f32 + phase_y * std::f32::consts::TAU).cos();
+                    for ((pixel, delta), x) in row.iter_mut().zip(noise.iter()).zip(&horizontal) {
+                        let wave = x * vertical * 0.15;
+                        let waves = [wave, wave * 0.8, wave * 1.2];
+                        for c in 0..3 {
+                            pixel[c] = (pixel[c] + (delta[c] + waves[c]) * step_size)
+                                .clamp(-epsilon, epsilon);
+                        }
+                    }
+                },
+            );
     }
 
-    let pixels = rgba.as_mut();
-    pixels
+    rgba.as_mut()
         .par_chunks_mut(4)
-        .enumerate()
-        .for_each(|(idx, pixel)| {
-            let [r, g, b] = [pixel[0], pixel[1], pixel[2]];
-            pixel[0] = (r as f32 + perturbation_r[idx]).clamp(0.0, 255.0) as u8;
-            pixel[1] = (g as f32 + perturbation_g[idx]).clamp(0.0, 255.0) as u8;
-            pixel[2] = (b as f32 + perturbation_b[idx]).clamp(0.0, 255.0) as u8;
+        .zip(perturbation.par_iter())
+        .for_each(|(pixel, delta)| {
+            for c in 0..3 {
+                pixel[c] = (pixel[c] as f32 + delta[c]).clamp(0.0, 255.0) as u8;
+            }
         });
 
-    DynamicImage::ImageRgba8(rgba)
+    Ok(DynamicImage::ImageRgba8(rgba))
 }
 
 pub fn encode_image_to_base64(img: &DynamicImage, quality: u8) -> Result<String, String> {
@@ -121,5 +125,21 @@ pub fn encode_image_to_base64(img: &DynamicImage, quality: u8) -> Result<String,
             output.into_inner(),
         );
         Ok(format!("data:image/png;base64,{}", encoded))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fallback_stops_when_cancelled_between_iterations() {
+        let mut checks = 0;
+        let result = apply_fallback_noise(&DynamicImage::new_rgb8(32, 32), 0.3, 1, 375, || {
+            checks += 1;
+            checks == 2
+        });
+        assert_eq!(result.unwrap_err(), "Protection cancelled");
+        assert_eq!(checks, 2);
     }
 }

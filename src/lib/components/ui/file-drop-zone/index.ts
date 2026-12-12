@@ -1,9 +1,3 @@
-import type {
-  FileDropZoneRootProps,
-  FileRejectedReason,
-} from "$lib/components/ui/file-drop-zone/types";
-
-import Textarea from "$lib/components/ui/file-drop-zone/file-drop-zone-textarea.svelte";
 import Trigger from "$lib/components/ui/file-drop-zone/file-drop-zone-trigger.svelte";
 import Root from "$lib/components/ui/file-drop-zone/file-drop-zone.svelte";
 
@@ -26,4 +20,6 @@ export const ACCEPT_IMAGE = "image/png,image/jpeg,image/webp";
 export const ACCEPT_VIDEO = "video/*";
 export const ACCEPT_AUDIO = "audio/*";
 
-export { type FileDropZoneRootProps, type FileRejectedReason, Root, Textarea, Trigger };
+export { Root, Trigger };
+
+export type { FileRejectedReason } from "./types";

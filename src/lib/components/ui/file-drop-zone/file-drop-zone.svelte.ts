@@ -1,6 +1,5 @@
 import type { FileRejectedReason } from "$lib/components/ui/file-drop-zone/types";
 import type { ReadableBoxedValues } from "svelte-toolbelt";
-import type { HTMLAttributes } from "svelte/elements";
 
 import { Context } from "runed";
 
@@ -19,12 +18,6 @@ class FileDropZoneState {
   uploading = $state(false);
 
   constructor(readonly opts: FileDropZoneStateOptions) {
-    if (this.opts.maxFiles !== undefined && this.opts.fileCount === undefined) {
-      console.warn(
-        "Make sure to provide FileDropZone with `fileCount` when using the `maxFiles` prompt",
-      );
-    }
-
     this.onchange = this.onchange.bind(this);
     this.ondrop = this.ondrop.bind(this);
   }
@@ -34,9 +27,9 @@ class FileDropZoneState {
       currentTarget: EventTarget;
     },
   ) {
-    if (this.opts.disabled.current || !this.canUploadFiles) return;
-
     e.preventDefault();
+
+    if (!this.canUploadFiles) return;
 
     const droppedFiles = Array.from(e.dataTransfer?.files ?? []);
 
@@ -54,10 +47,9 @@ class FileDropZoneState {
 
     if (!selectedFiles) return;
 
-    await this.upload(Array.from(selectedFiles));
-
-    // SAFETY: This handler is bound to the file input, so target is an HTMLInputElement.
-    (e.target as HTMLInputElement).value = "";
+    const files = Array.from(selectedFiles);
+    e.currentTarget.value = "";
+    await this.upload(files);
   }
 
   shouldAcceptFile(file: File, fileNumber: number): FileRejectedReason | undefined {
@@ -113,9 +105,11 @@ class FileDropZoneState {
       validFiles.push(file);
     }
 
-    await this.opts.onUpload.current?.(validFiles);
-
-    this.uploading = false;
+    try {
+      if (validFiles.length) await this.opts.onUpload.current(validFiles);
+    } finally {
+      this.uploading = false;
+    }
   };
 
   canUploadFiles = $derived.by(() => {
@@ -169,53 +163,6 @@ class FileDropZoneTrigger {
   }));
 }
 
-type FileDropZoneTextareaOptions = ReadableBoxedValues<{
-  ondragover: HTMLAttributes<HTMLTextAreaElement>["ondragover"];
-  ondrop: HTMLAttributes<HTMLTextAreaElement>["ondrop"];
-  onpaste: HTMLAttributes<HTMLTextAreaElement>["onpaste"];
-}>;
-
-class FileDropZoneTextareaState {
-  constructor(
-    readonly opts: FileDropZoneTextareaOptions,
-    readonly rootState: FileDropZoneState,
-  ) {}
-
-  ondragover(e: Parameters<NonNullable<HTMLAttributes<HTMLTextAreaElement>["ondragover"]>>[0]) {
-    e.preventDefault();
-    this.opts.ondragover.current?.(e);
-  }
-
-  async ondrop(e: Parameters<NonNullable<HTMLAttributes<HTMLTextAreaElement>["ondrop"]>>[0]) {
-    await this.rootState.ondrop(e);
-    this.opts.ondrop.current?.(e);
-  }
-
-  onpaste(e: Parameters<NonNullable<HTMLAttributes<HTMLTextAreaElement>["onpaste"]>>[0]) {
-    const clipboardData = e.clipboardData;
-
-    if (!clipboardData) {
-      this.opts.onpaste.current?.(e);
-
-      return;
-    }
-
-    const files = Array.from(clipboardData.items)
-      .map((item) => item.getAsFile())
-      .filter((file) => file !== null);
-
-    void this.rootState.upload(files);
-
-    this.opts.onpaste.current?.(e);
-  }
-
-  props = $derived.by(() => ({
-    ondragover: this.ondragover.bind(this),
-    ondrop: this.ondrop.bind(this),
-    onpaste: this.onpaste.bind(this),
-  }));
-}
-
 const ctx = new Context<FileDropZoneState>("file-drop-zone-state");
 
 export function useFileDropZone(opts: FileDropZoneStateOptions) {
@@ -224,8 +171,4 @@ export function useFileDropZone(opts: FileDropZoneStateOptions) {
 
 export function useFileDropZoneTrigger() {
   return new FileDropZoneTrigger(ctx.get());
-}
-
-export function useFileDropZoneTextarea(opts: FileDropZoneTextareaOptions) {
-  return new FileDropZoneTextareaState(opts, ctx.get());
 }

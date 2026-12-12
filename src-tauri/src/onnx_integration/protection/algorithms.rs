@@ -1,6 +1,6 @@
 use ndarray::Array4;
 use ort::session::Session;
-use ort::value::Tensor;
+use ort::value::{Tensor, TensorRef};
 
 use super::types::AlgorithmParams;
 pub fn get_noise_params(intensity: f32) -> AlgorithmParams {
@@ -55,15 +55,13 @@ pub fn get_nightshade_target_index(target: &str) -> i64 {
     }
 }
 
+fn image_tensor(input: &Array4<f32>) -> Result<TensorRef<'_, f32>, String> {
+    TensorRef::from_array_view(input.view())
+        .map_err(|e| format!("Failed to create input tensor: {}", e))
+}
+
 pub fn run_noise_model(session: &mut Session, input: &Array4<f32>) -> Result<f32, String> {
-    let shape = input.shape();
-    let data: Box<[f32]> = input
-        .iter()
-        .copied()
-        .collect::<Vec<f32>>()
-        .into_boxed_slice();
-    let input_tensor = Tensor::from_array(([shape[0], shape[1], shape[2], shape[3]], data))
-        .map_err(|e| format!("Failed to create input tensor: {}", e))?;
+    let input_tensor = image_tensor(input)?;
 
     let outputs = session
         .run(ort::inputs![input_tensor])
@@ -79,14 +77,7 @@ pub fn run_glaze_model(
     input: &Array4<f32>,
     style_index: i64,
 ) -> Result<f32, String> {
-    let shape = input.shape();
-    let input_data: Box<[f32]> = input
-        .iter()
-        .copied()
-        .collect::<Vec<f32>>()
-        .into_boxed_slice();
-    let input_tensor = Tensor::from_array(([shape[0], shape[1], shape[2], shape[3]], input_data))
-        .map_err(|e| format!("Failed to create input tensor: {}", e))?;
+    let input_tensor = image_tensor(input)?;
 
     let style_data: Box<[i32]> = Box::new([style_index as i32]);
     let style_tensor = Tensor::from_array(([1_usize], style_data))
@@ -109,14 +100,7 @@ pub fn run_nightshade_model(
     input: &Array4<f32>,
     target_index: i64,
 ) -> Result<f32, String> {
-    let shape = input.shape();
-    let input_data: Box<[f32]> = input
-        .iter()
-        .copied()
-        .collect::<Vec<f32>>()
-        .into_boxed_slice();
-    let input_tensor = Tensor::from_array(([shape[0], shape[1], shape[2], shape[3]], input_data))
-        .map_err(|e| format!("Failed to create input tensor: {}", e))?;
+    let input_tensor = image_tensor(input)?;
 
     let target_data: Box<[i32]> = Box::new([target_index as i32]);
     let target_tensor = Tensor::from_array(([1_usize], target_data))
@@ -132,4 +116,18 @@ pub fn run_nightshade_model(
     outputs[0]
         .try_extract_scalar::<f32>()
         .map_err(|e| format!("Failed to extract nightshade model output: {}", e))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn contiguous_input_borrows_the_tile() {
+        let tile = Array4::<f32>::zeros((1, 224, 224, 3));
+        let tensor = image_tensor(&tile).unwrap();
+        let (shape, data) = tensor.try_extract_tensor::<f32>().unwrap();
+        assert_eq!(&shape[..], &[1, 224, 224, 3]);
+        assert_eq!(data.as_ptr(), tile.as_ptr());
+    }
 }

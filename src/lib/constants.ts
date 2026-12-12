@@ -1,24 +1,22 @@
 import type { ProtectionMenuProps } from "./components";
 import type { LucideIcon } from "@lucide/svelte";
 
-import {
-  BrushIcon,
-  Building2Icon,
-  CarIcon,
-  CatIcon,
-  ClockIcon,
-  DogIcon,
-  DropletsIcon,
-  GaugeIcon,
-  LandmarkIcon,
-  LayoutGridIcon,
-  PaletteIcon,
-  PencilIcon,
-  LayersIcon,
-  TargetIcon,
-  UtensilsIcon,
-  ZapIcon,
-} from "@lucide/svelte";
+import BrushIcon from "@lucide/svelte/icons/brush";
+import Building2Icon from "@lucide/svelte/icons/building-2";
+import CarIcon from "@lucide/svelte/icons/car";
+import CatIcon from "@lucide/svelte/icons/cat";
+import ClockIcon from "@lucide/svelte/icons/clock";
+import DogIcon from "@lucide/svelte/icons/dog";
+import DropletsIcon from "@lucide/svelte/icons/droplets";
+import GaugeIcon from "@lucide/svelte/icons/gauge";
+import LandmarkIcon from "@lucide/svelte/icons/landmark";
+import LayoutGridIcon from "@lucide/svelte/icons/layout-grid";
+import PaletteIcon from "@lucide/svelte/icons/palette";
+import PencilIcon from "@lucide/svelte/icons/pencil";
+import LayersIcon from "@lucide/svelte/icons/layers";
+import TargetIcon from "@lucide/svelte/icons/target";
+import UtensilsIcon from "@lucide/svelte/icons/utensils";
+import ZapIcon from "@lucide/svelte/icons/zap";
 
 export const MODEL_ALGO_SUFFIX = "_algorithm.onnx";
 

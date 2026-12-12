@@ -4,12 +4,12 @@ How to set up, develop, test, commit, and release. For architecture see [CODEBAS
 
 ## Development Shell
 
-The repository ships a Nix flake with the Tauri system libraries and the Rust, Node, pnpm, and Lefthook toolchain.
+The Nix flake provides Tauri system libraries, Lefthook, Rust 1.100.1, Node.js 26.15.0 and pnpm 12.29.0. On Linux, the shell includes `xz` in its build inputs and adds its library directory to `LD_LIBRARY_PATH`. The minimum Rust version declared in `src-tauri/Cargo.toml` is 1.95. Use the pinned compiler to match CI.
 
 ```bash
 nix develop          # enter the shell directly
 direnv allow         # or load it automatically with direnv
-pnpm install         # install frontend dependencies
+pnpm install --frozen-lockfile
 ```
 
 `.envrc` loads the flake and any local `.env` file. The first `direnv allow` builds the shell.
@@ -22,8 +22,9 @@ pnpm dev                  # start Vite dev server (port 3000)
 pnpm build                # production build (Vite SSG)
 pnpm lint                 # oxlint check
 pnpm format               # oxfmt
-pnpm check                # svelte-kit sync + svelte-check (type checking)
-pnpm check:watch          # same with --watch
+pnpm format:check         # check formatting without writing files
+pnpm check                # Svelte checks and TypeScript 7 config checks
+pnpm check:watch          # watch Svelte checks only
 pnpm tauri dev             # full desktop app dev (Rust + frontend)
 pnpm tauri build           # production desktop build
 ```
@@ -33,9 +34,27 @@ Rust backend (run from `src-tauri/`):
 ```bash
 cargo build               # build Rust backend
 cargo check               # type check only
-cargo clippy               # lint Rust code
-cargo fmt                  # format Rust code (rustfmt)
+cargo clippy --all-targets -- -D warnings
+cargo fmt --all --check
 ```
+
+### Manual Android ARM64 debug build
+
+Install the Android SDK and NDK and the `aarch64-linux-android` Rust target. Set `JAVA_HOME` to JDK 21, `ANDROID_HOME` to the SDK directory and `NDK_HOME` to the NDK directory. From the repository root, run the following commands.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm tauri android build --debug --apk --target aarch64
+```
+
+Look for one APK under `src-tauri/gen/android/app/build/outputs/apk/*/debug/`. Set `APK` to its path and check the archive and ARM64 library.
+
+```bash
+unzip -tq "$APK"
+unzip -Z1 "$APK" | grep -Fx 'lib/arm64-v8a/libhope_remake_lib.so'
+```
+
+Install the APK on an ARM64 device or emulator and test startup.
 
 ## Testing
 
@@ -50,7 +69,7 @@ pnpm test:coverage         # Vitest with v8 coverage
 cargo test --tests         # Rust integration tests, from src-tauri/
 ```
 
-The agent test-first gate applies: write the failing test before implementing a behavior change.
+Write a focused test first and confirm it fails for the expected reason. Implement the smallest change that passes, rerun the test and run the full suite before refactoring.
 
 ## Pre-commit Hooks
 
@@ -70,27 +89,25 @@ Example: `feat(protection): add nightshade intensity control`
 
 Full pipeline reference: [CI_CD_PIPELINE.md](CI_CD_PIPELINE.md).
 
-- Lint (`lint.yml`): runs `pnpm lint` on every pull request into `main` (Ubuntu, Node 24, pnpm 11).
-- Release (`publish.yml`): triggered by pushing a version tag matching `v*` (e.g. `v2.5.0`).
-  Builds the multi-platform Tauri bundles (macOS ARM, Windows x64, Linux amd64/arm64),
-  creates the GitHub release named after the tag with notes extracted from the matching
-  `CHANGELOG.md` section, and uploads the ONNX models (Git LFS) to the release.
+- Pull requests into `main` and pushes to `main` run separate lint and test workflows for TypeScript and Rust according to the changed paths. Editing `src-tauri/tauri.conf.json` also triggers `ts-test.yml` to check the Tauri content security policy.
+- Pushing a `v*` tag starts `publish.yml`. After `validate-release` succeeds, the four desktop builds publish bundles and the updater manifest. Model upload waits for all four builds to succeed.
 
 ## Cutting a Release
 
-Releases follow semantic versioning and are driven by `v*` tags, not by pushes to `main`.
+Use a stable semantic version tag of the form `vMAJOR.MINOR.PATCH`. The `validate-release` job rejects leading zeros in multi-digit components, prerelease suffixes and build metadata.
 
 1. Bump the version in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`
-   (`hope-ad` package), and `src-tauri/tauri.conf.json`. All four must match.
-2. Add a `## [x.y.z]` section to `CHANGELOG.md`; the workflow extracts the release notes
-   from it (tag `v2.5.0` maps to section `## [2.5.0]`).
-3. Land the bump on `main` through a pull request.
-4. Tag the release commit and push the tag:
+   (local `hope-ad` package), and `src-tauri/tauri.conf.json`. The job blocks publication unless all four match the tag without its leading `v`.
+2. Add a nonempty `## [x.y.z]` section to `CHANGELOG.md`. The workflow extracts the release notes
+   from it (tag `v2.5.0` maps to section `## [2.5.0]`). Check this manually because missing notes produce a generic release body.
+3. Merge through an assigned and labeled pull request. Confirm all four lint and test workflows passed on the exact merged `main` commit. Check the release notes, signing secrets and availability of all three Git LFS objects.
+4. As the authorized releaser, check that the version tag is unused locally and remotely. Create a signed annotated tag on the verified commit. Replace `vX.Y.Z` with the release tag and set `COMMIT_SHA` to the verified commit.
 
 ```bash
-git tag v2.5.0
-git push origin v2.5.0
+git tag -s vX.Y.Z "${COMMIT_SHA:?}" -m "Hope vX.Y.Z"
+git verify-tag vX.Y.Z
+git rev-parse 'vX.Y.Z^{commit}'
 ```
 
-The tag push triggers `publish.yml`. Keep the embedded app version in sync with the tag
-so the updater manifest matches the released build.
+5. Confirm the trusted signing fingerprint and commit SHA before running `git push origin refs/tags/vX.Y.Z`. Verify the tag on GitHub.
+6. Check the four desktop builds and the download URLs in `latest.json`. Verify updater signatures with the app's public key and compare all three model sizes and SHA-256 hashes with their tagged Git LFS pointers. Smoke-test an upgrade from the previous release. Recover partial uploads on the same commit without moving the tag.

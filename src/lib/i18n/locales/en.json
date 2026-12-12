@@ -146,13 +146,14 @@
   },
   "image": {
     "loaded": "Loaded {name}",
+    "tooLarge": "Resize the image to at most 16,384 pixels per side and {pixels} pixels in total.",
     "failedLoad": "Failed to load image",
     "saved": "Image saved successfully",
     "failedSave": "Failed to save image",
     "filterName": "Image"
   },
   "fileDropZone": {
-    "maxSizeExceeded": "Maximum file size exceeded",
+    "maxSizeExceeded": "Choose an image of 64 MiB or less.",
     "maxFilesUploaded": "Maximum files uploaded",
     "typeNotAllowed": "File type not allowed"
   },

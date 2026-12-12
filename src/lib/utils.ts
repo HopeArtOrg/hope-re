@@ -2,17 +2,57 @@ import type { ClassValue } from "clsx";
 
 import { clsx } from "clsx";
 import DOMPurify from "dompurify";
-import { marked } from "marked";
+import { Marked, Parser } from "marked";
 import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function parseMarkdown(input: string): string {
-  const html = marked.parse(input, { async: false });
+const releaseNotes: Marked = new Marked({
+  renderer: {
+    html: () => "",
+    image: () => "",
+    link({ tokens }) {
+      return Parser.parseInline(tokens, releaseNotes.defaults);
+    },
+  },
+});
 
-  return DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
+export function parseMarkdown(input: string): string {
+  const html = releaseNotes.parse(input, { async: false });
+
+  return DOMPurify.sanitize(html, {
+    ALLOWED_TAGS: [
+      "p",
+      "br",
+      "hr",
+      "strong",
+      "em",
+      "del",
+      "code",
+      "pre",
+      "blockquote",
+      "ul",
+      "ol",
+      "li",
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "table",
+      "thead",
+      "tbody",
+      "tr",
+      "th",
+      "td",
+    ],
+    ALLOWED_ATTR: [],
+    ALLOW_DATA_ATTR: false,
+    ALLOW_ARIA_ATTR: false,
+  });
 }
 
 export type WithoutChild<T> = T extends { child?: unknown } ? Omit<T, "child"> : T;

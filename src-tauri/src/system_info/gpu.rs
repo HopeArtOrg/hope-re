@@ -1,29 +1,59 @@
-use serde::Serialize;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
-#[derive(Debug, Clone, Serialize)]
+const GPU_CACHE_TTL: Duration = Duration::from_secs(5);
+static GPU: Mutex<Option<(Instant, GpuDetails)>> = Mutex::new(None);
+
+#[derive(Clone)]
 struct GpuDetails {
     name: String,
     vram_mb: Option<u64>,
 }
 
+fn cached_gpu_at(
+    cache: &mut Option<(Instant, GpuDetails)>,
+    now: Instant,
+    probe: impl FnOnce() -> GpuDetails,
+) -> &GpuDetails {
+    if cache
+        .as_ref()
+        .is_some_and(|(at, _)| now.duration_since(*at) >= GPU_CACHE_TTL)
+    {
+        *cache = None;
+    }
+    &cache.get_or_insert_with(|| (now, probe())).1
+}
+
+fn gpu_details() -> GpuDetails {
+    let mut cache = GPU.lock().unwrap_or_else(|error| error.into_inner());
+    cached_gpu_at(&mut cache, Instant::now(), detect_gpu).clone()
+}
+
+impl GpuDetails {
+    fn is_nvidia(&self) -> bool {
+        self.name.to_uppercase().contains("NVIDIA")
+    }
+
+    fn into_display_name(self) -> String {
+        if let Some(vram) = self.vram_mb {
+            let vram_gb = vram / 1024;
+            if vram_gb > 0 {
+                format!("{} ({} GB)", self.name, vram_gb)
+            } else {
+                format!("{} ({} MB)", self.name, vram)
+            }
+        } else {
+            self.name
+        }
+    }
+}
+
 pub fn has_nvidia_gpu() -> bool {
-    let gpu = detect_gpu();
-    gpu.name.to_uppercase().contains("NVIDIA")
+    gpu_details().is_nvidia()
 }
 
 pub fn get_gpu_info() -> String {
-    let gpu_details = detect_gpu();
-
-    if let Some(vram) = gpu_details.vram_mb {
-        let vram_gb = vram / 1024;
-        if vram_gb > 0 {
-            format!("{} ({} GB)", gpu_details.name, vram_gb)
-        } else {
-            format!("{} ({} MB)", gpu_details.name, vram)
-        }
-    } else {
-        gpu_details.name
-    }
+    gpu_details().into_display_name()
 }
 
 fn detect_gpu() -> GpuDetails {
@@ -271,7 +301,7 @@ fn detect_gpu_android() -> GpuDetails {
     }
 }
 
-#[allow(dead_code)]
+#[cfg(any(test, target_os = "macos", target_os = "linux"))]
 fn parse_vram(vram_str: &str) -> Option<u64> {
     let vram_lower = vram_str.to_lowercase();
 
@@ -291,4 +321,57 @@ fn parse_vram(vram_str: &str) -> Option<u64> {
     } else {
         Some(number)
     }
+}
+
+#[test]
+fn display_and_nvidia_check_share_one_probe() {
+    let mut cache = None;
+    let mut probes = 0;
+    let start = Instant::now();
+    let mut read = |seconds| {
+        cached_gpu_at(&mut cache, start + Duration::from_secs(seconds), || {
+            probes += 1;
+            GpuDetails {
+                name: "Nvidia Test".to_owned(),
+                vram_mb: Some(8192),
+            }
+        })
+        .clone()
+    };
+
+    assert_eq!(read(0).into_display_name(), "Nvidia Test (8 GB)");
+    assert!(read(1).is_nvidia());
+    assert_eq!(read(2).into_display_name(), "Nvidia Test (8 GB)");
+    assert!(read(4).is_nvidia());
+    assert_eq!(probes, 1);
+}
+
+#[test]
+fn parses_vram_in_megabytes() {
+    assert_eq!(parse_vram("256M"), Some(256));
+    assert_eq!(parse_vram("8 GB"), Some(8192));
+    assert_eq!(parse_vram("512 MB"), Some(512));
+    assert_eq!(parse_vram("unavailable"), None);
+}
+
+#[test]
+fn expired_gpu_probe_retries_failures_and_detects_hardware_changes() {
+    let mut cache = None;
+    let start = Instant::now();
+    let probe = |name: &str| GpuDetails {
+        name: name.to_owned(),
+        vram_mb: None,
+    };
+    let first = cached_gpu_at(&mut cache, start, || probe("N/A"));
+    assert_eq!(first.name, "N/A");
+    let warm = cached_gpu_at(&mut cache, start + Duration::from_secs(4), || {
+        panic!("probe repeated before expiry")
+    });
+    assert_eq!(warm.name, "N/A");
+    let recovered = cached_gpu_at(&mut cache, start + Duration::from_secs(5), || {
+        probe("NVIDIA")
+    });
+    assert_eq!(recovered.name, "NVIDIA");
+    let changed = cached_gpu_at(&mut cache, start + Duration::from_secs(10), || probe("AMD"));
+    assert_eq!(changed.name, "AMD");
 }
