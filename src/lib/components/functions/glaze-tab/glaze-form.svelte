@@ -14,12 +14,12 @@
     protection: ReturnType<typeof useProtection>;
   };
 
-  const { image, protection }: GlazeFormProps = $props();
+  let { image, protection = $bindable() }: GlazeFormProps = $props();
 
   const { data: inferenceData, isSuccess } = $derived(useInferenceCapabilities());
 
   function handleProtect() {
-    if (!image.originalImage) return;
+    if (!canProcess || !image.originalImage) return;
 
     protection.handleProtect(image.originalImage);
   }
@@ -29,14 +29,14 @@
       toast.info(t("glaze.protectionCancelled"));
     }
 
-    await protection.resetProgress();
-    protection.resetSettings();
     image.clear();
+    protection.resetSettings();
+    await protection.resetProgress();
 
     toast.success(t("glaze.allCleared"));
   }
 
-  const canProcess = $derived(image.hasImage && !protection.isProcessing);
+  const canProcess = $derived(image.hasImage && !image.loading && !protection.isProcessing);
 </script>
 
 <div class="relative flex flex-col gap-6">

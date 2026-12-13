@@ -13,8 +13,8 @@
 
   import GlazeForm from "./glaze-form.svelte";
 
-  const image = useImage();
-  const protection = useProtection();
+  let protection = $state.raw(useProtection());
+  const image = useImage("protection", () => void protection.resetProgress());
 
   let isMobile = $state<boolean>(false);
 
@@ -134,7 +134,7 @@
     </div>
   {/if}
 
-  <GlazeForm {image} {protection} />
+  <GlazeForm {image} bind:protection />
 </div>
 
 <ImageFullscreenDialog

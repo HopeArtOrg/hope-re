@@ -146,13 +146,14 @@
   },
   "image": {
     "loaded": "已加载 {name}",
+    "tooLarge": "请将图片每边缩小至 16,384 像素以内，且总像素数不超过 {pixels}。",
     "failedLoad": "加载图像失败",
     "saved": "图像保存成功",
     "failedSave": "保存图像失败",
     "filterName": "图像"
   },
   "fileDropZone": {
-    "maxSizeExceeded": "超过最大文件大小",
+    "maxSizeExceeded": "请选择不超过 64 MiB 的图片。",
     "maxFilesUploaded": "已达最大文件数",
     "typeNotAllowed": "不允许的文件类型"
   },

@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { BaseImagePlaceholderProps } from "./types";
 
-  import { ImageIcon, UploadIcon } from "@lucide/svelte";
+  import ImageIcon from "@lucide/svelte/icons/image";
+  import UploadIcon from "@lucide/svelte/icons/upload";
   import { toast } from "svelte-sonner";
 
   import {
@@ -11,6 +12,7 @@
     type FileRejectedReason,
   } from "$lib/components/ui/file-drop-zone";
   import { t } from "$lib/stores/use-i18n.svelte";
+  import { MAX_IMAGE_BYTES } from "$lib/stores/use-image.svelte";
   import { cn } from "$lib/utils";
 
   const {
@@ -22,15 +24,14 @@
     containerClass,
   }: BaseImagePlaceholderProps = $props();
 
-  const REJECTION_KEYS: Record<FileRejectedReason, string> = {
-    "Maximum file size exceeded": "fileDropZone.maxSizeExceeded",
-    "Maximum files uploaded": "fileDropZone.maxFilesUploaded",
-    "File type not allowed": "fileDropZone.typeNotAllowed",
-  };
-
   function handleFileRejected({ reason, file }: { reason: FileRejectedReason; file: File }) {
-    const key = REJECTION_KEYS[reason];
-    toast.error(`${file.name}: ${key ? t(key) : reason}`);
+    const messages = {
+      "Maximum file size exceeded": () => t("fileDropZone.maxSizeExceeded"),
+      "Maximum files uploaded": () => t("fileDropZone.maxFilesUploaded"),
+      "File type not allowed": () => t("fileDropZone.typeNotAllowed"),
+    };
+
+    toast.error(`${file.name}: ${messages[reason]()}`);
   }
 
   const labelColour = $derived<string>(
@@ -76,6 +77,7 @@
     <FileDropZone
       {onUpload}
       maxFiles={1}
+      maxFileSize={MAX_IMAGE_BYTES}
       fileCount={0}
       accept={ACCEPT_IMAGE}
       onFileRejected={handleFileRejected}

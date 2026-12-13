@@ -6,6 +6,7 @@ mod spsa;
 mod tiling;
 mod types;
 
+use crate::image_input::decode_image;
 use ndarray::Array4;
 use ort::session::Session;
 use std::sync::atomic::Ordering;
@@ -24,7 +25,7 @@ use tauri::Emitter;
 
 #[tauri::command]
 pub fn cancel_protection(state: tauri::State<'_, ProtectionState>) {
-    state.is_cancelled.store(true, Ordering::SeqCst);
+    state.cancel();
     log::info!("Protection cancellation requested");
 }
 
@@ -35,44 +36,37 @@ pub async fn protect_image(
     settings: ProtectionSettings,
     state: tauri::State<'_, ProtectionState>,
 ) -> Result<ProtectionResult, String> {
-    state.is_cancelled.store(false, Ordering::SeqCst);
-
-    let protected = decode_image(&image_base64)
-        .and_then(|img| {
-            emit_progress(&app, "loading", 2.0);
-            execute_protection(&app, &state, &img, &settings)
+    let run = state.begin().map_err(localized_failure)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        run.check_cancelled()?;
+        let img = decode_image(&image_base64)?;
+        drop(image_base64);
+        run.check_cancelled()?;
+        emit_progress(&app, "loading", 2.0);
+        let (protected, message, model_used) =
+            execute_protection(&app, &run.state, &img, &settings)?;
+        drop(img);
+        let image_base64 = run.encode(
+            || {
+                emit_progress(&app, "encoding", 96.0);
+                encode_image_to_base64(&protected, settings.output_quality.clamp(1, 100))
+            },
+            || emit_progress(&app, "complete", 100.0),
+        )?;
+        Ok(ProtectionResult {
+            image_base64,
+            success: true,
+            message,
+            model_used,
         })
-        .and_then(|(img, message, model_used)| {
-            if state.is_cancelled.load(Ordering::SeqCst) {
-                return Err("Protection cancelled".to_string());
-            }
-            emit_progress(&app, "encoding", 96.0);
-            let quality = settings.output_quality.clamp(1, 100);
-            let base64 = encode_image_to_base64(&img, quality)?;
-            emit_progress(&app, "complete", 100.0);
-            Ok(ProtectionResult {
-                image_base64: base64,
-                success: true,
-                message,
-                model_used,
-            })
-        })?;
-
-    Ok(protected)
+    })
+    .await
+    .map_err(localized_failure)?
 }
 
-fn decode_image(base64_str: &str) -> Result<image::DynamicImage, String> {
-    let cleaned = base64_str
-        .trim_start_matches("data:image/png;base64,")
-        .trim_start_matches("data:image/jpeg;base64,")
-        .trim_start_matches("data:image/jpg;base64,")
-        .trim_start_matches("data:image/webp;base64,");
-
-    base64::Engine::decode(&base64::engine::general_purpose::STANDARD, cleaned)
-        .map_err(|e| format!("Failed to decode base64: {}", e))
-        .and_then(|data| {
-            image::load_from_memory(&data).map_err(|e| format!("Failed to load image: {}", e))
-        })
+fn localized_failure(error: impl std::fmt::Display) -> String {
+    log::error!("Protection request failed: {error}");
+    String::new()
 }
 
 fn emit_progress(app: &tauri::AppHandle, stage: &str, percent: f64) {
@@ -116,7 +110,11 @@ fn execute_protection(
                 params,
                 iterations,
                 run_noise_model,
-                |img, i, iter| apply_fallback_noise(img, i, get_now_seed(), iter),
+                |img, i, iter| {
+                    apply_fallback_noise(img, i, get_now_seed(), iter, || {
+                        state.is_cancelled.load(Ordering::SeqCst)
+                    })
+                },
                 "Noise",
                 settings.intensity,
             )
@@ -134,7 +132,11 @@ fn execute_protection(
                 params,
                 iterations,
                 move |s, i| run_glaze_model(s, i, style_index),
-                |img, i, iter| apply_fallback_noise(img, i * 0.8, style_index as u32, iter),
+                |img, i, iter| {
+                    apply_fallback_noise(img, i * 0.8, style_index as u32, iter, || {
+                        state.is_cancelled.load(Ordering::SeqCst)
+                    })
+                },
                 &format!("Glaze ({})", style),
                 settings.intensity,
             )
@@ -152,7 +154,11 @@ fn execute_protection(
                 params,
                 iterations,
                 move |s, i| run_nightshade_model(s, i, target_index),
-                |img, i, iter| apply_fallback_noise(img, i * 1.2, target_index as u32 + 100, iter),
+                |img, i, iter| {
+                    apply_fallback_noise(img, i * 1.2, target_index as u32 + 100, iter, || {
+                        state.is_cancelled.load(Ordering::SeqCst)
+                    })
+                },
                 &format!("Nightshade ({})", target),
                 settings.intensity,
             )
@@ -176,7 +182,7 @@ fn run_with_model<F, G>(
 ) -> Result<(image::DynamicImage, String, bool), String>
 where
     F: FnMut(&mut Session, &Array4<f32>) -> Result<f32, String> + 'static,
-    G: FnOnce(&image::DynamicImage, f32, u32) -> image::DynamicImage,
+    G: FnOnce(&image::DynamicImage, f32, u32) -> Result<image::DynamicImage, String>,
 {
     let model_result = resolve_model_path(app, model_name).and_then(|path| {
         let mut sessions = state
@@ -201,8 +207,15 @@ where
             let session = sessions
                 .get_mut(model_name)
                 .ok_or_else(|| format!("{} model missing from cache", label))?;
-            let protected =
-                apply_model_protection(img, session, &params, iterations, &mut run_fn, app, state)?;
+            let protected = apply_model_protection(
+                img,
+                session,
+                &params,
+                iterations,
+                &mut run_fn,
+                Some(app),
+                state,
+            )?;
             Ok((
                 protected,
                 format!("{} protection applied with ONNX model", label),
@@ -214,7 +227,7 @@ where
             if state.is_cancelled.load(Ordering::SeqCst) {
                 return Err("Protection cancelled".to_string());
             }
-            let protected = fallback_fn(img, intensity, iterations);
+            let protected = fallback_fn(img, intensity, iterations)?;
             Ok((
                 protected,
                 format!("{} protection applied with fallback ({})", label, e),
@@ -229,4 +242,30 @@ fn get_now_seed() -> u32 {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_else(|_| std::time::Duration::from_secs(0))
         .as_secs() as u32
+}
+
+#[cfg(test)]
+mod baseline;
+
+#[cfg(test)]
+mod input_tests {
+    use super::decode_image;
+    use base64::{engine::general_purpose::STANDARD, Engine};
+    use image::{ImageFormat, RgbImage};
+    use std::io::Cursor;
+
+    #[test]
+    fn protection_enforces_image_axis_limit() {
+        for width in [16384, 16385] {
+            let mut bytes = Cursor::new(Vec::new());
+            RgbImage::new(width, 1)
+                .write_to(&mut bytes, ImageFormat::Png)
+                .unwrap();
+            let input = format!(
+                "data:image/png;base64,{}",
+                STANDARD.encode(bytes.into_inner())
+            );
+            assert_eq!(decode_image(&input).is_ok(), width == 16384);
+        }
+    }
 }

@@ -95,7 +95,12 @@ pub fn spsa_pgd_on_tile(
     let mut plus_array = Array4::zeros(tile_shape);
     let mut minus_array = Array4::zeros(tile_shape);
 
-    let mut rng = Xoshiro128::new(get_nanos_seed());
+    let seed = if !cfg!(test) || progress.app.is_some() {
+        get_nanos_seed()
+    } else {
+        u64::from(progress.tile_current)
+    };
+    let mut rng = Xoshiro128::new(seed);
 
     for k in 0..iterations {
         if state.is_cancelled.load(Ordering::SeqCst) {
@@ -249,7 +254,8 @@ fn emit_tile_progress(progress: &TileProgress, k: u32, iterations: u32) {
     let per_tile = 1.0 / progress.tile_total.max(1) as f64;
     let percent = ((tile_frac + iter_frac * per_tile) * 95.0).min(95.0);
 
-    let _ = progress.app.emit(
+    let Some(app) = &progress.app else { return };
+    let _ = app.emit(
         "protection-progress",
         ProtectionProgress {
             stage: "processing".to_string(),

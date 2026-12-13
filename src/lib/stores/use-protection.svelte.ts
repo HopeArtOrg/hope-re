@@ -1,4 +1,5 @@
 import type { ProtectionMenuProps, ProtectionProgressProps } from "$lib/components";
+import type { ProtectionResult } from "$lib/queries";
 
 import { listen } from "@tauri-apps/api/event";
 import { toast } from "svelte-sonner";
@@ -47,17 +48,20 @@ export function useProtection() {
   let progress = $state<number>(0);
   let progressStatus = $state<ProtectionProgressProps["status"]>("idle");
   let progressMessage = $state<string>("");
+  let activeStage = $state<string | null>(null);
+
+  const displayedMessage = $derived(
+    activeStage === null ? progressMessage : stageMessage(activeStage),
+  );
 
   let progressInterval: (() => void) | null = null;
   let resetTimer: ReturnType<typeof setTimeout> | null = null;
-  let cancelling = false;
+  let runId = 0;
 
   const mutation = useProtectImage();
 
-  const isProcessing = $derived(mutation.isPending);
-  const resultImage = $derived(mutation.data?.image_base64 ?? null);
-  const hasResult = $derived(mutation.isSuccess && !!mutation.data?.image_base64);
-  const modelUsed = $derived(mutation.data?.model_used ?? true);
+  const isProcessing = $derived(progressStatus === "processing" || mutation.isPending);
+  let output = $state.raw<ProtectionResult | null>(null);
 
   function stageMessage(stage: string): string {
     switch (stage) {
@@ -74,19 +78,29 @@ export function useProtection() {
     }
   }
 
-  async function startProgressListener() {
+  async function startProgressListener(currentRun: number) {
     stopProgressListener();
 
     const unlisten = await listen<ProtectionProgress>("protection-progress", (event) => {
+      if (currentRun !== runId) return;
+
       const data = event.payload;
       progress = Math.round(data.percent);
-      progressMessage = stageMessage(data.stage);
+      activeStage = data.stage;
     });
+
+    if (currentRun !== runId) {
+      unlisten();
+
+      return;
+    }
 
     progressInterval = unlisten;
   }
 
   function stopProgressListener() {
+    activeStage = null;
+
     if (progressInterval) {
       progressInterval();
       progressInterval = null;
@@ -94,7 +108,7 @@ export function useProtection() {
   }
 
   async function handleProtect(imageBase64: string) {
-    if (progressStatus === "processing" || mutation.isPending) {
+    if (isProcessing) {
       return;
     }
 
@@ -103,16 +117,19 @@ export function useProtection() {
       resetTimer = null;
     }
 
-    cancelling = false;
+    const currentRun = ++runId;
+    output = null;
     mutation.reset();
     progress = 0;
     progressStatus = "processing";
     progressMessage = t("protection.initializing");
     toast.info(t("protection.starting"));
 
-    await startProgressListener();
-
     try {
+      await startProgressListener(currentRun);
+
+      if (currentRun !== runId) return;
+
       const settings = buildProtectionSettings({
         algorithm,
         glazeStyle,
@@ -127,12 +144,14 @@ export function useProtection() {
         settings,
       });
 
+      if (currentRun !== runId) return;
       stopProgressListener();
 
       if (!result.success) {
         throw new Error(result.message);
       }
 
+      output = result;
       progress = 100;
       progressMessage = t("protection.complete");
       progressStatus = "success";
@@ -151,16 +170,9 @@ export function useProtection() {
         }
       }, SUCCESS_RESET_MS);
     } catch (error) {
+      if (currentRun !== runId) return;
+
       stopProgressListener();
-
-      if (cancelling) {
-        progress = 0;
-        progressStatus = "idle";
-        progressMessage = "";
-
-        return;
-      }
-
       progress = 0;
       progressStatus = "error";
       const errorMessage = error instanceof Error ? error.message : String(error);
@@ -187,7 +199,8 @@ export function useProtection() {
   }
 
   async function resetProgress() {
-    cancelling = true;
+    const pending = mutation.isPending;
+    runId++;
     stopProgressListener();
 
     if (resetTimer) {
@@ -195,16 +208,19 @@ export function useProtection() {
       resetTimer = null;
     }
 
+    progress = 0;
+    progressStatus = "idle";
+    progressMessage = "";
+    output = null;
+    mutation.reset();
+
+    if (!pending) return;
+
     try {
       await cancelProtection();
     } catch (error) {
       console.error("Cancel protection error:", error);
     }
-
-    progress = 0;
-    progressStatus = "idle";
-    progressMessage = "";
-    mutation.reset();
   }
 
   return {
@@ -251,19 +267,19 @@ export function useProtection() {
       return progressStatus;
     },
     get progressMessage() {
-      return progressMessage;
+      return displayedMessage;
     },
     get isProcessing() {
       return isProcessing;
     },
     get resultImage() {
-      return resultImage;
+      return output?.image_base64 ?? null;
     },
     get hasResult() {
-      return hasResult;
+      return !!output?.image_base64;
     },
     get modelUsed() {
-      return modelUsed;
+      return output?.model_used ?? true;
     },
     handleProtect,
     resetSettings,

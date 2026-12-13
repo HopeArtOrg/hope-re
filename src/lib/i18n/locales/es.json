@@ -146,13 +146,14 @@
   },
   "image": {
     "loaded": "Se ha cargado {name}",
+    "tooLarge": "Reduce la imagen a un máximo de 16.384 píxeles por lado y {pixels} píxeles en total.",
     "failedLoad": "No se ha podido cargar la imagen",
     "saved": "Imagen guardada correctamente",
     "failedSave": "No se ha podido guardar la imagen",
     "filterName": "Imagen"
   },
   "fileDropZone": {
-    "maxSizeExceeded": "Se ha superado el tamaño máximo de archivo",
+    "maxSizeExceeded": "Elige una imagen de 64 MiB o menos.",
     "maxFilesUploaded": "Se ha alcanzado el número máximo de archivos",
     "typeNotAllowed": "Tipo de archivo no permitido"
   },

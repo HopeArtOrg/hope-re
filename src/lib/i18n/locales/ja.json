@@ -146,13 +146,14 @@
   },
   "image": {
     "loaded": "{name} を読み込みました",
+    "tooLarge": "画像の各辺を16,384ピクセル以下、総画素数を{pixels}以下に縮小してください。",
     "failedLoad": "画像の読み込みに失敗しました",
     "saved": "画像を保存しました",
     "failedSave": "画像の保存に失敗しました",
     "filterName": "画像"
   },
   "fileDropZone": {
-    "maxSizeExceeded": "最大ファイルサイズを超えています",
+    "maxSizeExceeded": "64 MiB 以下の画像を選択してください。",
     "maxFilesUploaded": "アップロード可能なファイル数を超えています",
     "typeNotAllowed": "許可されていないファイル形式です"
   },

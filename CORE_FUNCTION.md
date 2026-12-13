@@ -9,38 +9,49 @@ All backend calls go through `invoke()` wrappers in `src/lib/queries/` (TanStack
 | Command                      | Input                                  | Output                  | Purpose                                 |
 | ---------------------------- | -------------------------------------- | ----------------------- | --------------------------------------- |
 | `protect_image`              | `imageBase64`, `settings`              | `ProtectionResult`      | Run the protection pipeline             |
-| `cancel_protection`          | none                                   | none                    | Cancel a running protection job         |
+| `cancel_protection`          | none                                   | none                    | Request cancellation of the active job  |
 | `embed_watermark`            | `imageBase64`, `watermark`, `seed?`    | signed image (base64)   | Embed a blind watermark                 |
 | `extract_watermark`          | `imageBase64`, `watermarkLen`, `seed?` | extracted text          | Recover an embedded watermark           |
-| `check_models_status`        | none                                   | `ModelsCheckResult`     | Report which ONNX models exist locally  |
+| `check_models_status`        | none                                   | `ModelsCheckResult`     | Report verified local ONNX models       |
 | `download_model`             | `modelName`                            | status string           | Download one ONNX model                 |
 | `get_inference_capabilities` | none                                   | `InferenceCapabilities` | List available execution providers      |
 | `get_system_info`            | none                                   | `SystemInfo`            | CPU/GPU/memory/storage/platform details |
 
+## Image Input Limits
+
+Protection and watermarking accept PNG, JPEG and WebP. The file after base64 decoding must be at most 64 MiB. Neither width nor height may exceed 16,384 pixels. The total pixel count (width times height) must also fit the operation.
+
+| Operation                         | Maximum pixels |
+| --------------------------------- | -------------: |
+| Protection                        |     33,554,432 |
+| Watermark embedding or extraction |     16,777,216 |
+
 ## Image Protection (Cloak Canvas)
 
-Adversarial perturbation that disrupts AI training on the artwork.
+All machine learning runs on device. The app processes artwork locally and downloads model files separately.
 
 - Algorithms: `noise` (adversarial noise), `glaze` (style cloaking with a style index), `nightshade` (data poisoning toward a target concept).
 - UI: `glaze-tab` + `ProtectionMenu` collect algorithm, intensity, output quality, render quality, and the conditional glaze style or nightshade target. `buildProtectionSettings()` normalizes them (intensity slider value divided by 100) into `ProtectionSettings`.
 - Execution: `use-protection.svelte.ts` calls `protect_image` and subscribes to the `protection-progress` event (`stage`, `tile_current`/`tile_total`, `iteration_current`/`iteration_total`, `percent`); stages are `loading`, `processing`, `encoding`, `complete`.
 - Result: `ProtectionResult { image_base64, success, message, model_used }`. When the ONNX models are unavailable the backend falls back to basic protection and `model_used` is `false`; the UI shows a fallback warning.
-- Cancellation: `cancel_protection` stops the run; the store treats user cancellation as a non-error reset.
+- The backend allows one active protection job at a time. It rejects overlapping requests until the worker exits, even if the UI has already reset.
+- Cancellation is cooperative. The UI resets without showing an error and ignores late results. The worker checks for cancellation before encoding and again after encoding. If `cancel_protection` arrives during encoding, the encoder can finish, but the worker discards the output and skips the `complete` event. Once the worker enters the completion phase, cancellation has no effect.
 
 ## Blind Watermarking (Signature Ink)
 
-Frequency-domain signature hiding via the `blind_watermark` crate; robust to cropping, compression, and screenshots.
+The `blind_watermark` crate embeds a signature in the frequency domain.
 
 - Embed (`embed_watermark`): hides UTF-8 signature text, optionally keyed by a numeric seed. The UI records the signature length in UTF-8 bytes and can hand the signed canvas straight to the verifier (`use-watermark-state.svelte.ts` carries image, length, and seed between the two sub-tabs).
 - Extract (`extract_watermark`): recovers `watermarkLen` bytes, optionally with the seed. The frontend validates the result with a printability check (at least 70 percent printable characters) before declaring the signature verified; garbage output is reported as "no valid signature".
 
 ## Model Management
 
-The three ONNX models (~350MB each) are not bundled; they are fetched at runtime.
+The app downloads the three ONNX models separately from the installer. Each model has a pinned filename, exact byte count and SHA-256 digest built into the app.
 
-- Source: `https://github.com/HopeArtOrg/hope-re/releases/download` (uploaded by the release pipeline; see [CI_CD_PIPELINE.md](CI_CD_PIPELINE.md)).
-- `check_models_status` reports per-model existence; `ResourceDownloadGuard` wraps the app and auto-starts `download_model` for anything missing, streaming `model-download-progress` events (bytes and percent per model).
-- Storage: `app_data_dir/models/`. Downloads use timeouts, clean up temp files on failure, and the dialog can be minimized to a dock chip while downloads continue.
+- `ResourceDownloadGuard` uses `check_models_status` to request missing or invalid models. The status field `exists` means the cached file passed verification. On Unix, the app can reuse a successful check while the file path, size, identity and timestamps remain unchanged. The dialog tracks `model-download-progress` events and can be minimized while downloads continue.
+- `download_model` accepts a known model name and fetches `https://github.com/HopeArtOrg/hope-re/releases/download/v{version}/{modelName}` using the Cargo package version. It counts and hashes incoming bytes while writing a temporary file under `app_data_dir/models/`. Only a matching size and digest allow the file to replace the destination. A failed integrity check leaves the previous file untouched.
+- Each new ONNX Runtime session independently checks the size and SHA-256 digest of the bytes read into memory, even after a successful cache check. The runtime loads those same verified bytes. This also applies to resource files and local development models.
+- To verify the on-device cache, compare the local file's byte count and SHA-256 digest with the corresponding Git LFS pointer at the release tag. A progress event or a logged digest alone cannot establish a match. See [CI_CD_PIPELINE.md](CI_CD_PIPELINE.md) for the upload checks.
 
 ## Inference Capabilities
 
@@ -52,7 +63,9 @@ The three ONNX models (~350MB each) are not bundled; they are fetched at runtime
 
 ## Auto-Update
 
-`tauri-plugin-updater` drives updates: `use-updater.svelte.ts` checks for a newer release, shows the release notes (markdown rendered with `marked` and sanitized with DOMPurify via `parseMarkdown`), then downloads, installs, and relaunches. Active downloads can be minimized to the dock; failures surface in the dialog and as toasts.
+On desktop, `use-updater.svelte.ts` checks the latest release's `latest.json` through `tauri-plugin-updater`. The app uses the updater public key in `src-tauri/tauri.conf.json` to verify signed updates. The user can minimize the download, install the update and relaunch the app.
+
+`parseMarkdown` renders release notes with `marked`, drops raw HTML and images, keeps link text and sanitizes the result with DOMPurify.
 
 ## Localization and Theming
 

@@ -9,6 +9,7 @@
     StampIcon,
     TypeIcon,
   } from "@lucide/svelte";
+  import { onDestroy } from "svelte";
   import { toast } from "svelte-sonner";
 
   import {
@@ -23,7 +24,7 @@
   import { useImage } from "$lib/stores/use-image.svelte";
   import { useWatermarkState } from "$lib/stores/use-watermark-state.svelte";
 
-  const embedImage = useImage();
+  const embedImage = useImage("watermark", resetResult);
   const embedMutation = useEmbedWatermark();
   const wmState = useWatermarkState();
 
@@ -58,6 +59,8 @@
   }
 
   async function handleEmbed() {
+    if (embedImage.loading || isProcessing) return;
+
     if (!embedImage.originalImage) {
       toast.error(t("watermark.embed.uploadToSign"));
 
@@ -95,6 +98,8 @@
       progress = step.progress;
       progressMessage = step.message;
       await new Promise((resolve) => setTimeout(resolve, step.duration));
+
+      if (currentRun !== runId) return;
     }
 
     try {
@@ -140,20 +145,33 @@
     }
   }
 
-  function handleCancel() {
+  function invalidateRun() {
     runId++;
 
     if (resetTimer) {
       clearTimeout(resetTimer);
     }
+  }
 
+  onDestroy(() => {
+    invalidateRun();
+    embedImage.clear();
+  });
+
+  function resetResult() {
+    invalidateRun();
     isProcessing = false;
     progress = 0;
     progressStatus = "idle";
     progressMessage = "";
 
-    embedImage.clear();
     embedResultImage = null;
+    wmState.scannableImage = null;
+  }
+
+  function handleCancel() {
+    resetResult();
+    embedImage.clear();
     watermarkText = "";
     useCustomSeed = false;
     seedValue = "";
@@ -316,7 +334,7 @@
         size="lg"
         class="gap-2 h-16 bg-amber-600 hover:bg-amber-500 active:bg-amber-700 text-white transition-all doodle-line text-lg shadow-lg hover:-translate-y-1 active:translate-y-0.5 disabled:opacity-50"
         onclick={handleEmbed}
-        disabled={!embedImage.hasImage || !watermarkText || isProcessing}
+        disabled={!embedImage.hasImage || embedImage.loading || !watermarkText || isProcessing}
       >
         {#if isProcessing}
           <LoaderCircleIcon class="size-6 animate-spin" />

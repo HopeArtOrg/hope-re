@@ -185,6 +185,9 @@ function isBlockLikeStatement(
   if (isIIFEStatement(node))
     return true
 
+  if (node.type === 'TSModuleDeclaration' && node.kind === 'global')
+    return false
+
   // Checks the last token is a closing brace of blocks.
   const lastToken = sourceCode.getLastToken(node, isNotSemicolonToken)
   const belongingNode

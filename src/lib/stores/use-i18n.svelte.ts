@@ -2,9 +2,7 @@ import type { Locale, Messages } from "$lib/i18n";
 
 import { LazyStore } from "@tauri-apps/plugin-store";
 
-import { dictionaries } from "$lib/i18n";
-
-const SUPPORTED_LOCALES: Locale[] = ["en", "vi", "ja", "zh", "es", "ko"];
+import { dictionaries, isLocale } from "$lib/i18n";
 
 type MessageTree = { [key: string]: string | MessageTree };
 
@@ -14,15 +12,11 @@ function isMessageTree(value: string | MessageTree): value is MessageTree {
   return typeof value === "object";
 }
 
-function isSupportedLocale(value: string): value is Locale {
-  return SUPPORTED_LOCALES.some((locale) => locale === value);
-}
-
 function detectLocale(): Locale {
   const language = globalThis.navigator?.language ?? "en";
   const candidate = language.slice(0, 2).toLowerCase();
 
-  return isSupportedLocale(candidate) ? candidate : "en";
+  return isLocale(candidate) ? candidate : "en";
 }
 
 let locale = $state<Locale>(detectLocale());
@@ -76,7 +70,7 @@ export function useI18n() {
     try {
       const savedLocale = await store.get<Locale>("locale");
 
-      if (savedLocale && SUPPORTED_LOCALES.includes(savedLocale)) {
+      if (savedLocale && isLocale(savedLocale)) {
         locale = savedLocale;
       }
 

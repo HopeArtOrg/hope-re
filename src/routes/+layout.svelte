@@ -3,7 +3,6 @@
   import type { Snippet } from "svelte";
 
   import { QueryClientProvider } from "@tanstack/svelte-query";
-  import { SvelteQueryDevtools } from "@tanstack/svelte-query-devtools";
   import { platform } from "@tauri-apps/plugin-os";
 
   import "../app.css";
@@ -35,6 +34,19 @@
   if (typeof window !== "undefined") {
     currentPlatform = platform();
   }
+
+  function hasValidLanguage() {
+    try {
+      return Intl.getCanonicalLocales(navigator.language).length > 0;
+    } catch {
+      return false;
+    }
+  }
+
+  const devtools =
+    import.meta.env.DEV && !import.meta.env.SSR && hasValidLanguage()
+      ? import("@tanstack/svelte-query-devtools")
+      : null;
 
   const theme = useTheme();
   const i18n = useI18n();
@@ -74,7 +86,9 @@
     <MinimizedDock />
   </div>
 
-  {#if import.meta.env.DEV}
-    <SvelteQueryDevtools initialIsOpen={false} />
+  {#if devtools}
+    {#await devtools then { SvelteQueryDevtools }}
+      <SvelteQueryDevtools initialIsOpen={false} />
+    {/await}
   {/if}
 </QueryClientProvider>

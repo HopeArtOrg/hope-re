@@ -7,6 +7,7 @@
     RotateCcwIcon,
     ScanLineIcon,
   } from "@lucide/svelte";
+  import { onDestroy } from "svelte";
   import { toast } from "svelte-sonner";
 
   import { BaseImagePlaceholder } from "$lib/components";
@@ -19,7 +20,7 @@
 
   import VerificationStatus from "./verification-status.svelte";
 
-  const extractImage = useImage();
+  const extractImage = useImage("watermark", resetResult);
   const extractMutation = useExtractWatermark();
   const wmState = useWatermarkState();
 
@@ -85,6 +86,8 @@
   });
 
   async function handleExtract() {
+    if (extractImage.loading || isProcessing) return;
+
     if (!extractImage.originalImage) {
       toast.error(t("watermark.extract.uploadToScan"));
 
@@ -115,6 +118,8 @@
       progress = step.progress;
       progressMessage = step.message;
       await new Promise((resolve) => setTimeout(resolve, step.duration));
+
+      if (currentRun !== runId) return;
     }
 
     try {
@@ -168,21 +173,33 @@
     }
   }
 
-  function handleCancel() {
+  function invalidateRun() {
     runId++;
 
     if (resetTimer) {
       clearTimeout(resetTimer);
     }
+  }
 
+  onDestroy(() => {
+    invalidateRun();
+    extractImage.clear();
+  });
+
+  function resetResult() {
+    invalidateRun();
     isProcessing = false;
     progress = 0;
     progressStatus = "idle";
     progressMessage = "";
 
-    extractImage.clear();
     extractedText = "";
     verificationState = "idle";
+  }
+
+  function handleCancel() {
+    resetResult();
+    extractImage.clear();
     useCustomExtractSeed = false;
     extractSeedValue = "";
     expectedLength = DEFAULT_LENGTH;
@@ -300,7 +317,7 @@
         size="lg"
         class="gap-2 h-16 bg-teal-600 hover:bg-teal-500 active:bg-teal-700 text-white transition-all doodle-line text-lg shadow-lg hover:-translate-y-1 active:translate-y-0.5 disabled:opacity-50"
         onclick={handleExtract}
-        disabled={!extractImage.hasImage || isProcessing}
+        disabled={!extractImage.hasImage || extractImage.loading || isProcessing}
       >
         {#if isProcessing}
           <LoaderCircleIcon class="size-6 animate-spin" />

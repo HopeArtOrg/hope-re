@@ -6,7 +6,48 @@ on:
       - "v*"
 
 jobs:
+  validate-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.validate.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Check release tag against all application versions
+        id: validate
+        shell: python
+        run: |
+          import json
+          import os
+          import re
+          import tomllib
+          from pathlib import Path
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          if not re.fullmatch(r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", tag):
+              raise SystemExit("Expected a stable release tag of the form vMAJOR.MINOR.PATCH")
+
+          def read(path):
+              return Path(path).read_text(encoding="utf-8")
+
+          packages = tomllib.loads(read("src-tauri/Cargo.lock"))["package"]
+          versions = {
+              "package.json": json.loads(read("package.json"))["version"],
+              "src-tauri/tauri.conf.json": json.loads(read("src-tauri/tauri.conf.json"))["version"],
+              "src-tauri/Cargo.toml": tomllib.loads(read("src-tauri/Cargo.toml"))["package"]["version"],
+              "src-tauri/Cargo.lock": next(p["version"] for p in packages if p["name"] == "hope-ad" and "source" not in p),
+          }
+          for path, version in versions.items():
+              if version != tag[1:]:
+                  raise SystemExit(f"{path} version {version} does not match {tag}")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"tag={tag}", file=output)
+
   publish-tauri:
+    needs: validate-release
     permissions:
       contents: write
     strategy:
@@ -30,22 +71,23 @@ jobs:
 
     runs-on: ${{ matrix.platform }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Setup node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: 24.x
+          node-version: 26.15.0
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
         with:
-          version: 11.11.0
+          version: 12.29.0
           cache: true
 
       - name: Install Rust stable
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
+          toolchain: 1.100.1
           targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin' || '' }}
 
       - name: Install Linux Dependencies
@@ -71,41 +113,30 @@ jobs:
             wget
 
       - name: Install frontend dependencies
-        run: pnpm install
-
-      - name: Get Version
-        id: get_version
-        shell: bash
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+        run: pnpm install --frozen-lockfile
 
       - name: Get Release Notes
         id: release_notes
         shell: bash
         run: |
-          VERSION="${{ steps.get_version.outputs.VERSION }}"
-          # Extract changelog entry using awk
-          # Looks for line starting with "## [VERSION]" and prints until next line starting with "## "
+          VERSION="${GITHUB_REF_NAME#v}"
           NOTES=$(awk -v ver="[$VERSION]" '/^## / { if (p) { exit }; if ($2 == ver) { p=1; next } } p' CHANGELOG.md)
 
           if [ -z "$NOTES" ]; then
             NOTES="See the assets to download this version and install."
           fi
 
-          # Output multiline string to GITHUB_OUTPUT
-          {
-            echo "BODY<<EOF"
-            echo "$NOTES"
-            echo "EOF"
-          } >> $GITHUB_OUTPUT
+          delimiter=$(node -p "require('node:crypto').randomUUID()")
+          printf 'BODY<<%s\n%s\n%s\n' "$delimiter" "$NOTES" "$delimiter" >> "$GITHUB_OUTPUT"
 
-      - uses: tauri-apps/tauri-action@v1
+      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: Hope ${{ github.ref_name }}
+          tagName: ${{ needs.validate-release.outputs.tag }}
+          releaseName: Hope ${{ needs.validate-release.outputs.tag }}
           releaseBody: ${{ steps.release_notes.outputs.BODY }}
           releaseDraft: false
           prerelease: false
@@ -121,16 +152,12 @@ jobs:
 
     steps:
       - name: Checkout with LFS
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           lfs: true
 
       - name: Pull LFS objects
         run: git lfs pull
-
-      - name: Resolve release tag
-        id: version
-        run: echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Validate ONNX files are real binaries
         run: |
@@ -151,4 +178,4 @@ jobs:
       - name: Upload models to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ steps.version.outputs.tag }}" src-models/models/*.onnx --clobber
+        run: gh release upload "$GITHUB_REF_NAME" src-models/models/*.onnx --clobber

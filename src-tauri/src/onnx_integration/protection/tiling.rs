@@ -25,7 +25,7 @@ pub fn apply_model_protection(
     params: &AlgorithmParams,
     iterations: u32,
     run_model: &mut ModelRunFn,
-    app: &tauri::AppHandle,
+    app: Option<&tauri::AppHandle>,
     state: &ProtectionState,
 ) -> Result<DynamicImage, String> {
     params.validate()?;
@@ -55,7 +55,7 @@ pub fn apply_model_protection(
             run_model,
             &edge_weights,
             &TileProgress {
-                app: app.clone(),
+                app: app.cloned(),
                 tile_current: (i + 1) as u32,
                 tile_total: total_tiles,
             },
@@ -70,7 +70,9 @@ pub fn apply_model_protection(
             &mut weight_accum,
         );
 
-        emit_protection_progress(app, (i + 1) as u32, total_tiles, iterations);
+        if let Some(app) = app {
+            emit_protection_progress(app, (i + 1) as u32, total_tiles, iterations);
+        }
     }
 
     construct_result_image(width, height, img, &result_accum, &weight_accum)

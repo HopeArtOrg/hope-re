@@ -1,7 +1,47 @@
-use blind_watermark::prelude::{embed_watermark_string, extract_watermark_string, get_wm_len};
-use std::env;
-use std::fs;
-use std::path::PathBuf;
+use std::io::Cursor;
+
+use base64::{engine::general_purpose::STANDARD, Engine};
+use bitvec::{order::Lsb0, view::BitView};
+use blind_watermark::prelude::{BlockCutted, WatermarkConfig, WatermarkMode, YCrBrAMat};
+use image::{DynamicImage, ImageFormat, Rgba32FImage};
+
+use crate::image_input::decode_image;
+
+const MAX_WATERMARK_BYTES: usize = 4096;
+const MAX_WATERMARK_PIXELS: u64 = 16 * 1024 * 1024;
+
+fn config(seed: Option<u64>) -> WatermarkConfig {
+    match seed {
+        Some(seed) => WatermarkConfig {
+            mode: WatermarkMode::Strategy(seed),
+            strength_2: Some(20),
+            ..WatermarkConfig::default()
+        },
+        None => WatermarkConfig::default(),
+    }
+}
+
+fn prepare_blocks(input: String, length: usize) -> Result<BlockCutted, String> {
+    if !(1..=MAX_WATERMARK_BYTES).contains(&length) {
+        return Err(format!(
+            "watermark_len must be between 1 and {MAX_WATERMARK_BYTES}"
+        ));
+    }
+
+    let image = decode_image(&input)?;
+    drop(input);
+    let (width, height) = (image.width(), image.height());
+    if u64::from(width) * u64::from(height) > MAX_WATERMARK_PIXELS {
+        return Err("image dimensions exceed watermark limit".into());
+    }
+    let blocks = (width.div_ceil(2) / 4) * (height.div_ceil(2) / 4);
+    if length * 8 > blocks as usize {
+        return Err("watermark exceeds image capacity".into());
+    }
+
+    let matrix = YCrBrAMat::from(image.into_rgba32f());
+    Ok(matrix.add_padding().dwt().cut())
+}
 
 #[tauri::command]
 pub async fn embed_watermark(
@@ -9,35 +49,21 @@ pub async fn embed_watermark(
     watermark: String,
     seed: Option<u64>,
 ) -> Result<String, String> {
-    let temp_input = decode_base64_to_temp_png(&image_base64)?;
-
-    let mut temp_output = env::temp_dir();
-    temp_output.push(format!("hope_watermark_out_{}.png", uuid::Uuid::new_v4()));
-
-    let res = embed_watermark_string(
-        temp_input.to_str().ok_or("invalid input path")?,
-        temp_output.to_str().ok_or("invalid output path")?,
-        &watermark,
-        seed,
-    );
-
-    let _ = fs::remove_file(&temp_input);
-
-    res.map_err(|e| {
-        let _ = fs::remove_file(&temp_output);
-        format!("failed to embed watermark: {}", e)
-    })?;
-
-    let output_bytes = fs::read(&temp_output).map_err(|e| {
-        let _ = fs::remove_file(&temp_output);
-        format!("failed to read output file: {}", e)
-    })?;
-
-    let _ = fs::remove_file(&temp_output);
-
-    let encoded = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, output_bytes);
-
-    Ok(format!("data:image/png;base64,{}", encoded))
+    let blocks = prepare_blocks(image_base64, watermark.len())?;
+    let bits = watermark.as_bytes().view_bits::<Lsb0>();
+    let processed = blocks
+        .embed_watermark_bits(bits, &config(seed))
+        .assemble()
+        .idwt()
+        .remove_padding();
+    let image = DynamicImage::ImageRgba32F(Rgba32FImage::from(processed)).into_rgb8();
+    let mut output = Cursor::new(Vec::new());
+    image
+        .write_to(&mut output, ImageFormat::Png)
+        .map_err(|e| format!("failed to encode watermark: {e}"))?;
+    let mut encoded = String::from("data:image/png;base64,");
+    STANDARD.encode_string(output.into_inner(), &mut encoded);
+    Ok(encoded)
 }
 
 #[tauri::command]
@@ -46,48 +72,7 @@ pub async fn extract_watermark(
     watermark_len: usize,
     seed: Option<u64>,
 ) -> Result<String, String> {
-    const MAX_WATERMARK_LEN: usize = 4096;
-    if watermark_len == 0 || watermark_len > MAX_WATERMARK_LEN {
-        return Err(format!(
-            "watermark_len must be between 1 and {}",
-            MAX_WATERMARK_LEN
-        ));
-    }
-
-    let temp_input = decode_base64_to_temp_png(&image_base64)?;
-
-    let dummy_string = "A".repeat(watermark_len);
-    let bit_len = get_wm_len(dummy_string.as_bytes());
-
-    let res = extract_watermark_string(
-        temp_input.to_str().ok_or("invalid input path")?,
-        bit_len,
-        seed,
-    );
-
-    let _ = fs::remove_file(&temp_input);
-
-    res.map_err(|e| format!("failed to extract watermark: {}", e))
-}
-
-fn decode_base64_to_temp_png(base64_str: &str) -> Result<PathBuf, String> {
-    let cleaned = base64_str
-        .trim_start_matches("data:image/png;base64,")
-        .trim_start_matches("data:image/jpeg;base64,")
-        .trim_start_matches("data:image/jpg;base64,")
-        .trim_start_matches("data:image/webp;base64,");
-
-    let bytes = base64::Engine::decode(&base64::engine::general_purpose::STANDARD, cleaned)
-        .map_err(|e| format!("failed to decode base64: {}", e))?;
-
-    let img = image::load_from_memory(&bytes)
-        .map_err(|e| format!("failed to decode image bytes: {}", e))?;
-
-    let mut temp_path = env::temp_dir();
-    temp_path.push(format!("hope_watermark_in_{}.png", uuid::Uuid::new_v4()));
-
-    img.save_with_format(&temp_path, image::ImageFormat::Png)
-        .map_err(|e| format!("failed to save temp PNG file: {}", e))?;
-
-    Ok(temp_path)
+    let blocks = prepare_blocks(image_base64, watermark_len)?;
+    let bits = blocks.extract_watermark_bits(watermark_len * 8, &config(seed));
+    String::from_utf8(bits.into_vec()).map_err(|e| format!("failed to extract watermark: {e}"))
 }

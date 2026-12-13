@@ -28,8 +28,10 @@ src-models/               # ML training (Python/JAX notebooks, ONNX export)
 ## Key Dependencies
 
 Frontend: `@tauri-apps/api`, `@tanstack/svelte-query`, `bits-ui`, `tailwind-merge`,
-`clsx`, `svelte-sonner`, `marked`, `mode-watcher`, `lucide-svelte`.
+`clsx`, `svelte-sonner`, `marked`, `mode-watcher`, `@lucide/svelte`.
 Backend: `tauri` 2.x, `ort` (ONNX Runtime), `image`, `ndarray`, `reqwest`, `sysinfo`.
+
+`pnpm check` runs SvelteKit sync and `svelte-check` with the compatible TypeScript 6 runtime (`typescript` resolves to `@typescript/typescript6`). The `typescript7` alias supplies the TypeScript 7 `tsc` executable for a separate strict, no-emit check of the jsrepo, Vite, Vitest and x18n configuration files.
 
 ## ONNX Model Pipeline
 
@@ -59,16 +61,18 @@ CLIP normalization is baked into the model graph.
 
 1. Train in Colab, export `.onnx` to `src-models/models/`
 2. Track with Git LFS (`.gitattributes`)
-3. `publish.yml` uploads to GitHub Release after Tauri build
-4. App downloads at runtime via `model_downloader.rs`
-5. Stored in `app_data_dir/models/`
+3. After all desktop builds succeed, `publish.yml` pulls the Git LFS objects and uploads the ONNX files to the tagged GitHub release.
+4. `src-tauri/src/onnx_integration/model_downloader.rs` fetches models for the app version and stores them in `app_data_dir/models/`. Inference runs on device.
+
+The `MODELS` table in `model_downloader.rs` pins each filename, byte count and SHA-256 digest. The downloader checks the stream against these values before renaming the temporary file. For each new session, `protection/model.rs` calls `read_verified_model` and passes the checked buffer directly to ONNX Runtime through `commit_from_memory`.
+
+When replacing a model, update its pins with the Git LFS pointer in the same release change. Verify the hydrated binary and the published asset against that pointer using the [model release checks](CI_CD_PIPELINE.md#job-upload-models).
 
 ### Performance Paths
 
-- ONNX sessions are cached in `ProtectionState` by model name, so repeated protections reuse the loaded graph instead of reading the 350 MB model again.
-- SPSA reuses the direction, plus-tile, and minus-tile buffers across every direction and iteration.
-- Rayon parallelizes fallback noise, pixel application, and result blending across available cores.
-- The frontend is linted and formatted by oxlint/oxfmt with tsgolint type-aware rules; TypeScript 6.0.3 stays pinned because svelte-check does not support TypeScript 7 yet.
+- `ProtectionState` caches ONNX sessions by model name for reuse across protection runs.
+- SPSA reuses the direction and positive and negative tile buffers across iterations.
+- Rayon parallelizes fallback noise generation, pixel application and result blending.
 
 ### Inference Pipeline (Rust)
 

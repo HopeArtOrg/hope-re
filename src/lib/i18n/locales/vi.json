@@ -146,13 +146,14 @@
   },
   "image": {
     "loaded": "Đã tải {name}",
+    "tooLarge": "Hãy giảm kích thước ảnh xuống tối đa 16.384 điểm ảnh mỗi chiều và tổng cộng {pixels} điểm ảnh.",
     "failedLoad": "Không thể tải hình ảnh",
     "saved": "Đã lưu hình ảnh thành công",
     "failedSave": "Không thể lưu hình ảnh",
     "filterName": "Hình ảnh"
   },
   "fileDropZone": {
-    "maxSizeExceeded": "Vượt quá kích thước tệp tối đa",
+    "maxSizeExceeded": "Chọn ảnh có dung lượng tối đa 64 MiB.",
     "maxFilesUploaded": "Đã đạt số tệp tối đa",
     "typeNotAllowed": "Loại tệp không được phép"
   },

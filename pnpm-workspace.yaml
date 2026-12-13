@@ -4,3 +4,7 @@ trustPolicyExclude:
   - chokidar@4.0.3
 allowBuilds:
   lefthook: true
+minimumReleaseAgeStrict: true
+overrides:
+  "@x18n/ui>@devframes/agentic": 1.4.0
+  runed@0.35.1: 0.38.0
