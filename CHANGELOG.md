@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.6.0] - 2026-12-13
+
+### Changed
+
+- Limit protection and watermarking to PNG, JPEG and WebP files up to 64 MiB and 16,384 pixels per side. Protection accepts up to 33,554,432 pixels in total and watermarking up to 16,777,216.
+- Verify model sizes and SHA-256 hashes before replacing or loading files. Failed downloads leave existing models intact, so you can keep protecting artwork offline with verified local models.
+- Run model checks and system information lookups in the background to keep the interface responsive.
+- Update Svelte to 5.60.2, Node.js to 26.15.0, pnpm to 12.29.0 and Rust to 1.100.1. Run lint and frontend tests in the pre-commit hook and check the content security policy when the Tauri configuration changes.
+
+### Fixed
+
+- Discard late results when you cancel protection, including during encoding. Wait for the active job to stop before starting another.
+- Clear old watermark results when you replace an image. Check that signatures fit the image and contain 1 to 4,096 UTF-8 bytes.
+- Keep the System Info dialog title and controls visible while you scroll through details with the keyboard.
+- Skip query developer tools when WebKit reports an invalid language tag such as `C` during development.
+
 ## [2.5.5] - 2026-12-07
 
 ### Added
