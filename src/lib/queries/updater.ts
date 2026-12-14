@@ -4,10 +4,30 @@ import { createQuery } from "@tanstack/svelte-query";
 import { check } from "@tauri-apps/plugin-updater";
 
 let currentUpdate: Update | null = null;
+let pendingClose: Update | null = null;
 let updateActive = false;
+
+function closeUpdate(update: Update | null) {
+  if (!update) return;
+
+  try {
+    void Promise.resolve(update.close()).catch(() => {});
+  } catch {}
+}
 
 export function markUpdateActive(active: boolean) {
   updateActive = active;
+
+  if (!active) {
+    const pending = pendingClose;
+
+    pendingClose = null;
+    closeUpdate(pending);
+  }
+}
+
+export function getCurrentUpdate(): Update | null {
+  return currentUpdate;
 }
 
 export async function fetchUpdate(): Promise<Update | null> {
@@ -16,10 +36,12 @@ export async function fetchUpdate(): Promise<Update | null> {
 
   currentUpdate = update;
 
-  if (previous && !updateActive) {
-    try {
-      await previous.close();
-    } catch {}
+  if (previous && previous !== update) {
+    if (updateActive) {
+      pendingClose = previous;
+    } else {
+      closeUpdate(previous);
+    }
   }
 
   return update;

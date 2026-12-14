@@ -55,6 +55,34 @@ export function parseMarkdown(input: string): string {
   });
 }
 
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+
+      return true;
+    }
+  } catch {}
+
+  const textarea = document.createElement("textarea");
+
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+
+  try {
+    textarea.select();
+
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    textarea.remove();
+  }
+}
+
 export type WithoutChild<T> = T extends { child?: unknown } ? Omit<T, "child"> : T;
 
 export type WithoutChildren<T> = T extends { children?: unknown } ? Omit<T, "children"> : T;

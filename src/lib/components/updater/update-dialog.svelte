@@ -18,10 +18,6 @@
     return parseMarkdown(updater.releaseNotes);
   });
 
-  function openManualDownload() {
-    window.open(updater.releaseUrl, "_blank", "noopener,noreferrer");
-  }
-
   $effect(() => {
     if (updater.isUpdateAvailable && !hasAutoOpened) {
       hasAutoOpened = true;
@@ -83,9 +79,9 @@
         progress={updater.downloadProgress}
         failureKind={updater.failureKind}
         cause={updater.failureCause}
+        checkError={updater.checkError}
         releaseUrl={updater.releaseUrl}
-        onRetry={() => updater.downloadAndInstall()}
-        onManual={openManualDownload}
+        onRetry={() => updater.retry()}
       />
     </div>
 
