@@ -27,7 +27,7 @@
     unknown: () => t("updater.errorUnknown"),
   };
 
-  const failureMessage = $derived((failureMessages[failureKind ?? "unknown"])());
+  const failureMessage = $derived(failureMessages[failureKind ?? "unknown"]());
 </script>
 
 {#if status === "downloading"}
