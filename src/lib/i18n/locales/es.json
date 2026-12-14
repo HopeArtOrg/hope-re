@@ -32,8 +32,6 @@
   "updater": {
     "newVersion": "Nueva versión",
     "whatsNew": "Novedades",
-    "downloading": "Descargando",
-    "installingRestarting": "Instalando y reiniciando",
     "later": "Más tarde",
     "update": "Actualizar",
     "minimizeToDock": "Minimizar al dock",
@@ -42,7 +40,18 @@
     "latestVersion": "Ya tienes la última versión",
     "checkFailed": "No se han podido buscar actualizaciones",
     "installedRestarting": "Actualización instalada, reiniciando...",
-    "updateFailed": "Error al actualizar"
+    "updateFailed": "Error al actualizar",
+    "downloadingLabel": "Descargando",
+    "installingLabel": "Instalando",
+    "installedRestart": "La actualización está instalada. Reabre la aplicación para terminar.",
+    "retry": "Reintentar",
+    "manualDownload": "Descarga manual",
+    "manualDownloadHint": "Si la actualización no se inicia, descarga el instalador desde el enlace de abajo.",
+    "errorPermission": "El instalador necesita permiso para actualizar la aplicación.",
+    "errorUnsupportedPlatform": "Esta plataforma no admite actualizaciones automáticas.",
+    "errorStaging": "No se pudieron preparar los archivos de actualización en una carpeta temporal.",
+    "errorStaleHandle": "La sesión de actualización ha caducado. Vuelve a buscar actualizaciones.",
+    "errorUnknown": "La actualización falló por un motivo inesperado."
   },
   "resources": {
     "checking": "Comprobando recursos",

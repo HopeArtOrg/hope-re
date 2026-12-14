@@ -150,3 +150,101 @@
 :root[data-platform="windows"] [data-slot="dialog-overlay"] {
   top: 30px;
 }
+
+.release-notes h1,
+.release-notes h2,
+.release-notes h3 {
+  font-weight: 600;
+  margin-top: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.release-notes h1 {
+  font-size: 1.125rem;
+}
+
+.release-notes h2 {
+  font-size: 1rem;
+}
+
+.release-notes h3 {
+  font-size: 0.875rem;
+}
+
+.release-notes h1:first-child,
+.release-notes h2:first-child,
+.release-notes h3:first-child {
+  margin-top: 0;
+}
+
+.release-notes p {
+  margin-bottom: 0.5rem;
+}
+
+.release-notes p:last-child {
+  margin-bottom: 0;
+}
+
+.release-notes ul,
+.release-notes ol {
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.release-notes ul {
+  list-style-type: disc;
+}
+
+.release-notes ol {
+  list-style-type: decimal;
+}
+
+.release-notes li {
+  margin-bottom: 0.25rem;
+}
+
+.release-notes code {
+  font-size: 0.8em;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  background-color: var(--muted);
+}
+
+.release-notes pre {
+  padding: 0.75rem;
+  border-radius: 0.25rem;
+  background-color: var(--muted);
+  overflow-x: auto;
+  margin-bottom: 0.5rem;
+}
+
+.release-notes pre code {
+  padding: 0;
+  background-color: transparent;
+}
+
+.release-notes a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.release-notes a:hover {
+  opacity: 0.8;
+}
+
+.release-notes blockquote {
+  border-left: 2px solid var(--border);
+  padding-left: 0.75rem;
+  margin-bottom: 0.5rem;
+  color: var(--muted-foreground);
+}
+
+.release-notes hr {
+  border-color: var(--border);
+  margin: 0.75rem 0;
+}
+
+.release-notes strong {
+  font-weight: 600;
+}

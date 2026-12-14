@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.6.1] - 2026-12-14
+
+### Fixed
+
+- Show update progress and errors in the dialog at all times, without scrolling.
+- Explain update failures in plain language and offer a manual download path.
+- Stop reporting a successful install as failed when the automatic restart fails.
+- Stop closing a superseded update handle while the dialog still needs it.
+
 ## [2.6.0] - 2026-12-13
 
 ### Changed

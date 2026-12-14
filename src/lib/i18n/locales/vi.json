@@ -32,8 +32,6 @@
   "updater": {
     "newVersion": "Phiên bản mới",
     "whatsNew": "Có gì mới",
-    "downloading": "Đang tải xuống",
-    "installingRestarting": "Đang cài đặt và khởi động lại",
     "later": "Để sau",
     "update": "Cập nhật",
     "minimizeToDock": "Thu nhỏ xuống thanh",
@@ -42,7 +40,18 @@
     "latestVersion": "Bạn đang dùng phiên bản mới nhất",
     "checkFailed": "Không thể kiểm tra cập nhật",
     "installedRestarting": "Đã cài đặt bản cập nhật, đang khởi động lại...",
-    "updateFailed": "Cập nhật thất bại"
+    "updateFailed": "Cập nhật thất bại",
+    "downloadingLabel": "Đang tải xuống",
+    "installingLabel": "Đang cài đặt",
+    "installedRestart": "Bản cập nhật đã được cài đặt. Hãy mở lại ứng dụng để hoàn tất.",
+    "retry": "Thử lại",
+    "manualDownload": "Tải xuống thủ công",
+    "manualDownloadHint": "Nếu bản cập nhật không tự bắt đầu, hãy tải bộ cài từ liên kết bên dưới.",
+    "errorPermission": "Trình cài đặt cần quyền để cập nhật ứng dụng.",
+    "errorUnsupportedPlatform": "Nền tảng này không được hỗ trợ cập nhật tự động.",
+    "errorStaging": "Không thể chuẩn bị các tệp cập nhật trong thư mục tạm.",
+    "errorStaleHandle": "Phiên cập nhật đã hết hạn. Hãy kiểm tra cập nhật lại.",
+    "errorUnknown": "Cập nhật thất bại vì một lý do không xác định."
   },
   "resources": {
     "checking": "Đang kiểm tra tài nguyên",

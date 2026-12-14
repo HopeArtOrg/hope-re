@@ -1,15 +1,22 @@
+import type { UpdateFailureKind } from "$lib/queries/updater-errors";
+
 import { useQueryClient } from "@tanstack/svelte-query";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { toast } from "svelte-sonner";
 
-import { fetchUpdate, useCheckForUpdate } from "$lib/queries";
+import { fetchUpdate, markUpdateActive, useCheckForUpdate } from "$lib/queries";
+import { classifyUpdateError } from "$lib/queries/updater-errors";
 import { t } from "$lib/stores/use-i18n.svelte";
+
+const RELEASE_URL = "https://github.com/HopeArtOrg/hope-re/releases/latest";
 
 let dialogOpen = $state<boolean>(false);
 let downloadProgress = $state<number>(0);
 let contentLength = $state<number>(0);
-let downloadStatus = $state<"idle" | "downloading" | "installing" | "error">("idle");
-let downloadError = $state<string | null>(null);
+let downloadStatus = $state<"idle" | "downloading" | "installing" | "installed" | "error">("idle");
+let failureCause = $state<string | null>(null);
+let failureKind = $state<UpdateFailureKind | null>(null);
+let restartPending = $state<boolean>(false);
 let minimized = $state<boolean>(false);
 
 export function useUpdater() {
@@ -24,7 +31,8 @@ export function useUpdater() {
   const isActive = $derived(isDownloading || isInstalling);
   const version = $derived(update?.version ?? null);
   const releaseNotes = $derived(update?.body ?? null);
-  const error = $derived(downloadError ?? (checkQuery.isError ? String(checkQuery.error) : null));
+  const error = $derived(failureCause);
+  const checkError = $derived(checkQuery.isError ? String(checkQuery.error) : null);
 
   async function checkForUpdate(manual = false) {
     if (downloadStatus === "downloading" || downloadStatus === "installing") return;
@@ -56,8 +64,12 @@ export function useUpdater() {
     downloadStatus = "downloading";
     downloadProgress = 0;
     contentLength = 0;
-    downloadError = null;
+    failureCause = null;
+    failureKind = null;
+    restartPending = false;
     let downloaded = 0;
+
+    markUpdateActive(true);
 
     try {
       await update.downloadAndInstall((event) => {
@@ -78,12 +90,23 @@ export function useUpdater() {
 
       downloadStatus = "installing";
       toast.success(t("updater.installedRestarting"));
-      await relaunch();
+
+      try {
+        await relaunch();
+      } catch (relaunchError) {
+        restartPending = true;
+        downloadStatus = "installed";
+        console.error("Relaunch failed:", relaunchError);
+      }
     } catch (e) {
-      downloadError = e instanceof Error ? e.message : String(e);
+      const message = e instanceof Error ? e.message : String(e);
+      failureCause = message;
+      failureKind = classifyUpdateError(message);
       downloadStatus = "error";
       toast.error(t("updater.updateFailed"));
       console.error("Update download/install failed:", e);
+    } finally {
+      markUpdateActive(false);
     }
   }
 
@@ -100,7 +123,8 @@ export function useUpdater() {
 
     if (downloadStatus === "error") {
       downloadStatus = "idle";
-      downloadError = null;
+      failureCause = null;
+      failureKind = null;
     }
   }
 
@@ -147,8 +171,26 @@ export function useUpdater() {
     get downloadProgress() {
       return downloadProgress;
     },
+    get status() {
+      return downloadStatus;
+    },
+    get failureKind() {
+      return failureKind;
+    },
+    get failureCause() {
+      return failureCause;
+    },
+    get restartPending() {
+      return restartPending;
+    },
+    get releaseUrl() {
+      return RELEASE_URL;
+    },
     get error() {
       return error;
+    },
+    get checkError() {
+      return checkError;
     },
     get dialogOpen() {
       return dialogOpen;

@@ -32,8 +32,6 @@
   "updater": {
     "newVersion": "새 버전",
     "whatsNew": "새로운 기능",
-    "downloading": "다운로드 중",
-    "installingRestarting": "설치하고 다시 시작하는 중",
     "later": "나중에",
     "update": "업데이트",
     "minimizeToDock": "독으로 최소화",
@@ -42,7 +40,18 @@
     "latestVersion": "최신 버전을 사용하고 있어요",
     "checkFailed": "업데이트를 확인하지 못했어요",
     "installedRestarting": "업데이트를 설치했어요. 다시 시작하는 중...",
-    "updateFailed": "업데이트에 실패했어요"
+    "updateFailed": "업데이트에 실패했어요",
+    "downloadingLabel": "다운로드 중",
+    "installingLabel": "설치 중",
+    "installedRestart": "업데이트가 설치되었어요. 앱을 다시 열어 마무리해 주세요.",
+    "retry": "다시 시도",
+    "manualDownload": "수동 다운로드",
+    "manualDownloadHint": "업데이트가 시작되지 않으면 아래 링크에서 설치 프로그램을 다운로드하세요.",
+    "errorPermission": "앱을 업데이트하려면 설치 프로그램에 권한이 필요해요.",
+    "errorUnsupportedPlatform": "이 플랫폼은 자동 업데이트를 지원하지 않아요.",
+    "errorStaging": "임시 폴더에 업데이트 파일을 준비하지 못했어요.",
+    "errorStaleHandle": "업데이트 세션이 만료되었어요. 업데이트를 다시 확인해 주세요.",
+    "errorUnknown": "알 수 없는 이유로 업데이트에 실패했어요."
   },
   "resources": {
     "checking": "리소스를 확인하는 중",

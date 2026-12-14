@@ -32,8 +32,6 @@
   "updater": {
     "newVersion": "新版本",
     "whatsNew": "更新内容",
-    "downloading": "正在下载",
-    "installingRestarting": "正在安装并重启",
     "later": "稍后",
     "update": "更新",
     "minimizeToDock": "最小化到停靠栏",
@@ -42,7 +40,18 @@
     "latestVersion": "你已是最新版本",
     "checkFailed": "检查更新失败",
     "installedRestarting": "更新已安装，正在重启...",
-    "updateFailed": "更新失败"
+    "updateFailed": "更新失败",
+    "downloadingLabel": "正在下载",
+    "installingLabel": "正在安装",
+    "installedRestart": "更新已安装。请重新打开应用以完成。",
+    "retry": "重试",
+    "manualDownload": "手动下载",
+    "manualDownloadHint": "如果更新没有开始，请从下方链接下载安装程序。",
+    "errorPermission": "安装程序需要权限才能更新应用。",
+    "errorUnsupportedPlatform": "此平台不支持自动更新。",
+    "errorStaging": "无法在临时文件夹中准备更新文件。",
+    "errorStaleHandle": "更新会话已过期。请重新检查更新。",
+    "errorUnknown": "更新因未知原因失败。"
   },
   "resources": {
     "checking": "正在检查资源",

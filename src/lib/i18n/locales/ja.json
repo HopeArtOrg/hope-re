@@ -32,8 +32,6 @@
   "updater": {
     "newVersion": "新バージョン",
     "whatsNew": "新着情報",
-    "downloading": "ダウンロード中",
-    "installingRestarting": "インストールして再起動中",
     "later": "後で",
     "update": "更新",
     "minimizeToDock": "ドックに最小化",
@@ -42,7 +40,18 @@
     "latestVersion": "最新バージョンです",
     "checkFailed": "アップデートの確認に失敗しました",
     "installedRestarting": "アップデートをインストールしました。再起動します...",
-    "updateFailed": "アップデートに失敗しました"
+    "updateFailed": "アップデートに失敗しました",
+    "downloadingLabel": "ダウンロード中",
+    "installingLabel": "インストール中",
+    "installedRestart": "アップデートをインストールしました。アプリを再起動して完了してください。",
+    "retry": "再試行",
+    "manualDownload": "手動ダウンロード",
+    "manualDownloadHint": "アップデートが開始されない場合は、以下のリンクからインストーラーをダウンロードしてください。",
+    "errorPermission": "アプリを更新するにはインストーラーの権限が必要です。",
+    "errorUnsupportedPlatform": "このプラットフォームは自動アップデートに対応していません。",
+    "errorStaging": "一時フォルダーにアップデートファイルを準備できませんでした。",
+    "errorStaleHandle": "アップデートセッションの有効期限が切れました。もう一度アップデートを確認してください。",
+    "errorUnknown": "不明な理由でアップデートに失敗しました。"
   },
   "resources": {
     "checking": "リソースを確認中",
