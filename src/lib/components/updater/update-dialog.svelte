@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { CircleArrowUpIcon, LoaderCircleIcon, MinusIcon } from "@lucide/svelte";
+  import { CircleArrowUpIcon, MinusIcon } from "@lucide/svelte";
 
   import { Button } from "$lib/components/ui/button";
   import * as Dialog from "$lib/components/ui/dialog";
-  import { Progress } from "$lib/components/ui/progress";
   import { t } from "$lib/stores/use-i18n.svelte";
   import { useUpdater } from "$lib/stores/use-updater.svelte";
   import { parseMarkdown } from "$lib/utils";
+
+  import UpdateStatus from "./update-status.svelte";
 
   const updater = useUpdater();
   let hasAutoOpened = false;
@@ -16,6 +17,10 @@
 
     return parseMarkdown(updater.releaseNotes);
   });
+
+  function openManualDownload() {
+    window.open(updater.releaseUrl, "_blank", "noopener,noreferrer");
+  }
 
   $effect(() => {
     if (updater.isUpdateAvailable && !hasAutoOpened) {
@@ -61,7 +66,7 @@
       </div>
     </Dialog.Header>
 
-    <div class="mt-4 space-y-4 min-h-0 flex-1 overflow-y-auto">
+    <div class="mt-4 min-h-0 flex-1 overflow-y-auto">
       {#if renderedNotes}
         <div class="rounded-lg border bg-card p-4">
           <p class="text-xs font-medium text-muted-foreground mb-2">{t("updater.whatsNew")}</p>
@@ -70,39 +75,35 @@
           </div>
         </div>
       {/if}
+    </div>
 
-      {#if updater.isDownloading}
-        <div class="space-y-2">
-          <div
-            class="flex items-center justify-between text-xs text-muted-foreground uppercase tracking-wider font-medium"
-          >
-            <span>{t("updater.downloading")}</span>
-            <span class="tabular-nums opacity-60">{updater.downloadProgress}%</span>
-          </div>
-          <Progress value={updater.downloadProgress} class="h-1.5" />
-        </div>
-      {/if}
-
-      {#if updater.isInstalling}
-        <div class="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoaderCircleIcon class="size-4 animate-spin" />
-          <span>{t("updater.installingRestarting")}</span>
-        </div>
-      {/if}
-
-      {#if updater.error}
-        <div class="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
-          <p class="text-sm text-destructive">{updater.error}</p>
-        </div>
-      {/if}
+    <div class="mt-4 shrink-0">
+      <UpdateStatus
+        status={updater.status}
+        progress={updater.downloadProgress}
+        failureKind={updater.failureKind}
+        cause={updater.failureCause}
+        releaseUrl={updater.releaseUrl}
+        onRetry={() => updater.downloadAndInstall()}
+        onManual={openManualDownload}
+      />
     </div>
 
     <Dialog.Footer class="mt-4 shrink-0">
-      {#if !updater.isActive}
+      {#if updater.isActive}
+        <Button variant="outline" size="sm" onclick={() => updater.dismiss()}>
+          {t("updater.minimizeToDock")}
+        </Button>
+      {:else}
         <Button variant="outline" size="sm" onclick={() => updater.dismiss()}>
           {t("updater.later")}
         </Button>
-        <Button size="sm" onclick={() => updater.downloadAndInstall()} class="gap-2">
+        <Button
+          size="sm"
+          onclick={() => updater.downloadAndInstall()}
+          class="gap-2"
+          disabled={updater.restartPending}
+        >
           <CircleArrowUpIcon class="size-3.5" />
           {t("updater.update")}
         </Button>
@@ -110,85 +111,3 @@
     </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>
-
-<style>
-  .release-notes :global(h1),
-  .release-notes :global(h2),
-  .release-notes :global(h3) {
-    font-weight: 600;
-    margin-top: 0.75rem;
-    margin-bottom: 0.25rem;
-  }
-  .release-notes :global(h1) {
-    font-size: 1.125rem;
-  }
-  .release-notes :global(h2) {
-    font-size: 1rem;
-  }
-  .release-notes :global(h3) {
-    font-size: 0.875rem;
-  }
-  .release-notes :global(h1:first-child),
-  .release-notes :global(h2:first-child),
-  .release-notes :global(h3:first-child) {
-    margin-top: 0;
-  }
-  .release-notes :global(p) {
-    margin-bottom: 0.5rem;
-  }
-  .release-notes :global(p:last-child) {
-    margin-bottom: 0;
-  }
-  .release-notes :global(ul),
-  .release-notes :global(ol) {
-    padding-left: 1.25rem;
-    margin-bottom: 0.5rem;
-  }
-  .release-notes :global(ul) {
-    list-style-type: disc;
-  }
-  .release-notes :global(ol) {
-    list-style-type: decimal;
-  }
-  .release-notes :global(li) {
-    margin-bottom: 0.25rem;
-  }
-  .release-notes :global(code) {
-    font-size: 0.8em;
-    padding: 0.125rem 0.375rem;
-    border-radius: 0.25rem;
-    background-color: var(--muted);
-  }
-  .release-notes :global(pre) {
-    padding: 0.75rem;
-    border-radius: 0.25rem;
-    background-color: var(--muted);
-    overflow-x: auto;
-    margin-bottom: 0.5rem;
-  }
-  .release-notes :global(pre code) {
-    padding: 0;
-    background-color: transparent;
-  }
-  .release-notes :global(a) {
-    color: var(--primary);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-  .release-notes :global(a:hover) {
-    opacity: 0.8;
-  }
-  .release-notes :global(blockquote) {
-    border-left: 2px solid var(--border);
-    padding-left: 0.75rem;
-    margin-bottom: 0.5rem;
-    color: var(--muted-foreground);
-  }
-  .release-notes :global(hr) {
-    border-color: var(--border);
-    margin: 0.75rem 0;
-  }
-  .release-notes :global(strong) {
-    font-weight: 600;
-  }
-</style>

@@ -32,8 +32,6 @@
   "updater": {
     "newVersion": "New Version",
     "whatsNew": "What's new",
-    "downloading": "Downloading",
-    "installingRestarting": "Installing and restarting",
     "later": "Later",
     "update": "Update",
     "minimizeToDock": "Minimize to dock",
@@ -42,7 +40,18 @@
     "latestVersion": "You are on the latest version",
     "checkFailed": "Failed to check for updates",
     "installedRestarting": "Update installed, restarting...",
-    "updateFailed": "Update failed"
+    "updateFailed": "Update failed",
+    "downloadingLabel": "Downloading",
+    "installingLabel": "Installing",
+    "installedRestart": "The update is installed. Reopen the app to finish.",
+    "retry": "Retry",
+    "manualDownload": "Manual download",
+    "manualDownloadHint": "If the update does not start, download the installer from the link below.",
+    "errorPermission": "The installer needs permission to update the app.",
+    "errorUnsupportedPlatform": "This platform is not supported by automatic updates.",
+    "errorStaging": "The update files could not be prepared in a temporary folder.",
+    "errorStaleHandle": "The update session expired. Check for updates again.",
+    "errorUnknown": "The update failed for an unexpected reason."
   },
   "resources": {
     "checking": "Checking resources",
