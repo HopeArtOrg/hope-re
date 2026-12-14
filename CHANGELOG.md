@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.6.2] - 2026-12-14
+
+### Fixed
+
+- Offer a copy-link control in the update dialog and keep the release URL as selectable text, since the packaged app denies new windows.
+- Add regression tests for the install and restart path and for the dialog layout that keeps status and actions visible.
+- Close a superseded update handle after the replacement check commits, and close any handle deferred during an active download.
+- Show a failed background update check separately from an install failure.
+- Clamp long error text so it cannot push the dialog footer out of view.
+- Check for a fresh update before retrying a stale update handle.
+- Recognise permission denied, disk space, read-only filesystem and cross-device link failures in the error messages.
+
 ## [2.6.1] - 2026-12-14
 
 ### Fixed

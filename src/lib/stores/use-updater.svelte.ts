@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/svelte-query";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { toast } from "svelte-sonner";
 
-import { fetchUpdate, markUpdateActive, useCheckForUpdate } from "$lib/queries";
+import { fetchUpdate, getCurrentUpdate, markUpdateActive, useCheckForUpdate } from "$lib/queries";
 import { classifyUpdateError } from "$lib/queries/updater-errors";
 import { t } from "$lib/stores/use-i18n.svelte";
 
@@ -59,7 +59,9 @@ export function useUpdater() {
   }
 
   async function downloadAndInstall() {
-    if (!update || downloadStatus === "downloading" || downloadStatus === "installing") return;
+    const handle = getCurrentUpdate();
+
+    if (!handle || downloadStatus === "downloading" || downloadStatus === "installing") return;
 
     downloadStatus = "downloading";
     downloadProgress = 0;
@@ -72,7 +74,7 @@ export function useUpdater() {
     markUpdateActive(true);
 
     try {
-      await update.downloadAndInstall((event) => {
+      await handle.downloadAndInstall((event) => {
         switch (event.event) {
           case "Started":
             contentLength = event.data.contentLength ?? 0;
@@ -108,6 +110,14 @@ export function useUpdater() {
     } finally {
       markUpdateActive(false);
     }
+  }
+
+  async function retry() {
+    if (failureKind === "stale-handle") {
+      await checkForUpdate(true);
+    }
+
+    await downloadAndInstall();
   }
 
   function dismiss() {
@@ -199,6 +209,7 @@ export function useUpdater() {
       return minimized;
     },
     downloadAndInstall,
+    retry,
     dismiss,
     minimize,
     restore,

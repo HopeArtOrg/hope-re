@@ -32,3 +32,19 @@ it("keeps an active download open across a check", async () => {
     markUpdateActive(false);
   }
 });
+
+it("closes a superseded handle once the update is no longer active", async () => {
+  const close = vi.fn();
+  vi.mocked(check, { partial: true })
+    .mockResolvedValueOnce({ close })
+    .mockResolvedValueOnce({ close: vi.fn() });
+  await fetchUpdate();
+  markUpdateActive(true);
+  await fetchUpdate();
+
+  expect(close).not.toHaveBeenCalled();
+
+  markUpdateActive(false);
+
+  expect(close).toHaveBeenCalledOnce();
+});

@@ -9,6 +9,8 @@ const permissionMarkers = [
   "authentication failed or was cancelled",
   "failed to install package",
   "failed to install .deb package",
+  "permission denied",
+  "os error 13",
 ];
 
 const unsupportedPlatformMarkers = [
@@ -20,6 +22,9 @@ const unsupportedPlatformMarkers = [
 const stagingMarkers = [
   "failed to create temporary directory",
   "binary for the current target not found in the archive",
+  "no space left",
+  "read-only file system",
+  "cross-device link",
 ];
 
 const staleHandleMarkers = ["the resource id"];
