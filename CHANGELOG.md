@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.6.3] - 2026-12-16
+
+### Changed
+
+- Update `@tanstack/svelte-query-devtools` from 6.1.48 to 6.4.10 for development only ([#147](https://github.com/HopeArtOrg/hope-re/pull/147)).
+
 ## [2.6.2] - 2026-12-14
 
 ### Fixed

@@ -1,6 +1,6 @@
 [package]
 name = "hope-ad"
-version = "2.6.2"
+version = "2.6.3"
 description = "An AI-proofing arts app"
 authors = ["HopeArtOrg"]
 license = "MIT"
